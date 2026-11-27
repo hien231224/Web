@@ -525,3 +525,16 @@
   text-align: center;
   margin: 0 auto;
 }
+/* Hiển thị trọn vẹn logo ở phần Câu chuyện */
+.story-media .media-frame {
+  aspect-ratio: 1 / 1;
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 28px;
+  background: transparent;
+  border: none;
+}
+
+.story-media .media-frame img {
+  object-fit: contain;
+}
