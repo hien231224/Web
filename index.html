@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIOPETRA — Shape Today, Save Tomorrow</title>
+  <meta name="description" content="SHAPE TODAY, SAVE TOMORROW — BIOPETRA Applied Biotechnology & Venture Lab." />
+
+  <meta property="og:title" content="BIOPETRA" />
+  <meta property="og:description" content="SHAPE TODAY, SAVE TOMORROW" />
+  <meta property="og:image" content="images/logo-light.png" />
+  <meta property="og:type" content="website" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/common.css" />
+  <link rel="stylesheet" href="css/home.css" />
+</head>
+<body class="theme-biopetra">
+
+  <!-- MÀN HÌNH MỞ ĐẦU NỀN TRẮNG TÁCH TRÊN - DƯỚI -->
+  <div id="preloader" aria-hidden="true">
+    <div class="preloader-panel top"></div>
+    <div class="preloader-panel bottom"></div>
+    <div class="preloader-content">
+      <img src="images/logo-light.png" alt="BIOPETRA Logo" class="preloader-logo-img" />
+      <p class="preloader-slogan">SHAPE TODAY, SAVE TOMORROW</p>
+    </div>
+  </div>
+
+  <!-- THANH ĐIỀU HƯỚNG -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <img src="images/logo-dark.png" alt="BIOPETRA" class="brand-logo" />
+        <span class="brand-text">BIOPETRA</span>
+      </a>
+
+      <button class="menu-toggle" id="menu-toggle" aria-label="Toggle Menu">☰</button>
+
+      <nav class="nav-links" id="nav-links">
+        <a href="index.html" class="active" data-i18n="nav_home">Home</a>
+
+        <div class="dropdown">
+          <button class="dropbtn" type="button">
+            <span data-i18n="nav_projects">Projects</span>
+            <span class="arrow">▾</span>
+          </button>
+          <div class="dropdown-content">
+            <a href="aquacore.html">
+              <strong>AquaCore</strong>
+              <span data-i18n="nav_aquacore_sub">Coral Restoration Bio-Substrates</span>
+            </a>
+          </div>
+        </div>
+
+        <a href="team.html" data-i18n="nav_team">Team</a>
+        <a href="#contact" data-i18n="nav_contact">Contact</a>
+
+        <button id="lang-toggle" class="lang-btn" type="button">VN | EN</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. HERO SECTION -->
+    <section class="hero">
+      <div class="hero-media-bg">
+        <img src="images/Home_1.jpg" alt="BIOPETRA" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <div class="hero-img-placeholder">
+          <span>images/Home_1.jpg</span>
+          <small data-i18n="ph_hero">Hero Visual (Right Fade)</small>
+        </div>
+      </div>
+      <div class="hero-fade-overlay"></div>
+
+      <div class="container hero-inner">
+        <div class="hero-text">
+          <p class="eyebrow" data-i18n="home_eyebrow">APPLIED BIOTECHNOLOGY R&amp;D &amp; VENTURES</p>
+          <h1 class="hero-slogan">SHAPE TODAY,<br /><span class="accent-text">SAVE TOMORROW</span></h1>
+          <p class="hero-desc" data-i18n="home_hero_desc">
+            BIOPETRA bridges laboratory biotechnology with real-world ventures—turning scientific research into practical, scalable solutions for ecosystems and sustainable development.
+          </p>
+          <div class="hero-actions">
+            <a href="aquacore.html" class="btn btn-primary" data-i18n="btn_explore_aquacore">Explore AquaCore</a>
+            <a href="#contact" class="btn btn-outline" data-i18n="btn_partner">Partner With Us</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. CÂU CHUYỆN CỦA BIOPETRA -->
+    <section id="story" class="section">
+      <div class="container story-grid">
+        <div class="story-media reveal-left">
+          <div class="media-frame">
+            <img src="images/Home_2.jpg" alt="BIOPETRA Story" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="img-placeholder">
+              <span>images/Home_2.jpg</span>
+              <small data-i18n="ph_lab">BIOPETRA Story Photo</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="story-content reveal-right">
+          <p class="eyebrow" data-i18n="story_eyebrow">OUR STORY</p>
+          <h2 class="section-title" data-i18n="story_title">From Lab Bench to Real-World Impact</h2>
+          <p class="body-text" data-i18n-html="story_p1">
+            Founded on <span class="highlight-date">January 1, 2026</span>, BIOPETRA began as a student-led research group with a clear objective: developing biotechnology solutions for environmental protection and sustainable development. Within our first months of lab work, however, we confronted a practical reality. Research alone faces constant funding limits, and discoveries that stay inside academic papers rarely create measurable change for ecosystems or communities.
+          </p>
+          <p class="body-text" data-i18n-html="story_p2">
+            On <span class="highlight-date">May 30, 2026</span>, we made a decisive shift—moving from pure research to venture building. By translating our experimental findings into viable products and services, BIOPETRA aims to build self-sustaining solutions that can scale beyond the laboratory and deliver lasting environmental value.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. DỰ ÁN TIÊU BIỂU (AQUACORE) -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="featured-card">
+          <div class="featured-info reveal-left">
+            <p class="eyebrow ocean-accent" data-i18n="feat_eyebrow">FEATURED VENTURE</p>
+            <h2 class="section-title">AquaCore</h2>
+            <p class="body-text" data-i18n="feat_desc">
+              Circular bio-substrates and turnkey artificial reef solutions for coral restoration—combining fly-ash geopolymer cores, oyster-shell MICP bio-mineral coatings, and closed-loop microalgae biofiltration.
+            </p>
+            <a href="aquacore.html" class="btn btn-ocean" data-i18n="btn_view_project">View AquaCore Project →</a>
+          </div>
+          <div class="featured-media reveal-right">
+            <div class="media-frame">
+              <img src="images/Home_3.jpg" alt="AquaCore Bio-Substrate" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              <div class="img-placeholder">
+                <span>images/Home_3.jpg</span>
+                <small data-i18n="ph_sample">AquaCore Visual</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. THÀNH TỰU & ĐƠN VỊ ĐỒNG HÀNH -->
+    <section class="section">
+      <div class="container">
+        <h2 class="marquee-heading reveal-up" data-i18n="ach_title">Achievements</h2>
+        <div id="achievements-marquee" class="marquee-viewport reveal-up"></div>
+
+        <div class="partners-block reveal-up">
+          <h3 class="marquee-heading" data-i18n="partners_label">Partners &amp; Collaborators</h3>
+          <div id="partners-marquee" class="marquee-viewport partners-viewport"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. HOẠT ĐỘNG CỦA BIOPETRA -->
+    <section class="section section-alt">
+      <div class="container">
+        <h2 class="marquee-heading reveal-up" data-i18n="act_title">BIOPETRA Activities</h2>
+        <div id="activities-marquee" class="marquee-viewport reveal-up"></div>
+      </div>
+    </section>
+
+    <!-- 6. LIÊN HỆ -->
+    <section id="contact" class="section">
+      <div class="container">
+        <div class="section-head center contact-head reveal-up">
+          <p class="eyebrow" data-i18n="ct_eyebrow">CONTACT US</p>
+          <h2 class="section-title" data-i18n="ct_title">Let's Build Sustainable Impact Together</h2>
+          <p class="body-text contact-lead" data-i18n="ct_desc">
+            Reach out for research collaborations, field trials, pilot projects, or investment inquiries.
+          </p>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-info-card reveal-left">
+            <h3 class="card-title" data-i18n="ct_direct">Direct Channels</h3>
+            <ul class="contact-list">
+              <li><strong>Email:</strong> <a href="mailto:biopetra26@gmail.com">biopetra26@gmail.com</a></li>
+              <li><strong>Phone:</strong> <a href="tel:+84793201873">(+84) 793 201 873</a></li>
+            </ul>
+
+            <div class="social-links">
+              <a href="https://wa.me/84793201873" target="_blank" rel="noopener" class="social-btn" title="WhatsApp" aria-label="WhatsApp">
+                <svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm5.8 14.08c-.24.68-1.41 1.3-1.95 1.38-.51.07-1.15.1-1.85-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.29-5.06-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.47.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.96.3.15.49.22.57.35.07.12.07.72-.17 1.4z"/></svg>
+              </a>
+              <a href="https://zalo.me/0793201873" target="_blank" rel="noopener" class="social-btn" title="Zalo" aria-label="Zalo">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.03 2 11c0 2.66 1.29 5.05 3.35 6.7-.19 1.35-.74 2.64-1.35 3.3 1.66-.17 3.24-.75 4.35-1.48 1.14.31 2.37.48 3.65.48 5.52 0 10-4.03 10-9S17.52 2 12 2zm-3.2 12.2H5.6v-1.1l2.1-3.1H5.7V8.8h3.1v1.1l-2.1 3.1h2.1v1.2zm3.9 0h-1.2v-.4c-.3.3-.7.5-1.2.5-1 0-1.7-.8-1.7-1.9s.7-1.9 1.7-1.9c.5 0 .9.2 1.2.5v-.4h1.2v3.6zm-2.1-1.8c0 .5.3.9.8.9s.8-.4.8-.9-.3-.9-.8-.9-.8.4-.8.9zm4.1 1.8h-1.2V8.6h1.2v5.6zm2.5.1c-1.1 0-1.9-.8-1.9-1.9s.8-1.9 1.9-1.9 1.9.8 1.9 1.9-.8 1.9-1.9 1.9zm0-2.8c-.5 0-.8.4-.8.9s.3.9.8.9.8-.4.8-.9-.3-.9-.8-.9z"/></svg>
+              </a>
+              <a href="https://www.facebook.com/profile.php?id=61586152581168" target="_blank" rel="noopener" class="social-btn" title="Facebook" aria-label="Facebook">
+                <svg viewBox="0 0 24 24"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.99 3.66 9.13 8.44 9.88v-6.99H7.9V12h2.54V9.8c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99C18.34 21.13 22 16.99 22 12z"/></svg>
+              </a>
+              <a href="https://www.tiktok.com/@biopetravn" target="_blank" rel="noopener" class="social-btn" title="TikTok" aria-label="TikTok">
+                <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.71a8.2 8.2 0 0 0 4.76 1.52v-3.4a4.85 4.85 0 0 1-1-.14z"/></svg>
+              </a>
+              <a href="https://www.youtube.com/@biopetra" target="_blank" rel="noopener" class="social-btn" title="YouTube" aria-label="YouTube">
+                <svg viewBox="0 0 24 24"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.55A3.02 3.02 0 0 0 .5 6.19 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.81 3.02 3.02 0 0 0 2.12 2.14c1.88.55 9.38.55 9.38.55s7.5 0 9.38-.55a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.81zM9.75 15.02V8.98L15.5 12l-5.75 3.02z"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <!-- Form đã gắn link Formspree -->
+          <form class="contact-form reveal-right" action="https://formspree.io/f/mppdnnvz" method="POST">
+            <div class="form-group">
+              <label for="name" data-i18n="f_name">Your Name</label>
+              <input type="text" id="name" name="name" required />
+            </div>
+            <div class="form-group">
+              <label for="email" data-i18n="f_email">Email Address</label>
+              <input type="email" id="email" name="email" required />
+            </div>
+            <div class="form-group">
+              <label for="message" data-i18n="f_msg">Message</label>
+              <textarea id="message" name="message" rows="4" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full" data-i18n="f_submit">Send Message</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="images/logo-dark.png" alt="BIOPETRA" class="footer-logo" />
+        <span><strong>BIOPETRA</strong> — SHAPE TODAY, SAVE TOMORROW</span>
+      </div>
+      <div class="footer-copy">© 2026 BIOPETRA. All rights reserved.</div>
+    </div>
+  </footer>
+
+  <script src="js/home-data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

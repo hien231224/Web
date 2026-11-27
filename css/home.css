@@ -1,0 +1,527 @@
+/* ===== 1. PRELOADER NỀN TRẮNG TÁCH TRÊN - DƯỚI (LOGO TO GẤP ĐÔI & MỜ DẦN KHI TÁCH) ===== */
+#preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.preloader-panel {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  background: #ffffff;
+  transition: transform 0.95s cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.preloader-panel.top {
+  top: 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.preloader-panel.bottom {
+  bottom: 0;
+  border-top: 1px solid #f0f0f0;
+}
+
+.preloader-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(10px);
+  animation: fadeInPre 0.7s ease forwards 0.15s;
+}
+
+.preloader-logo-img {
+  height: clamp(120px, 22vw, 192px);
+  width: auto;
+  margin-bottom: 20px;
+}
+
+.preloader-slogan {
+  font-size: clamp(1rem, 2.2vw, 1.6rem);
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: #111812;
+  padding: 0 16px;
+}
+
+@keyframes fadeInPre {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeOutPre {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+#preloader.split .preloader-content {
+  animation: fadeOutPre 0.35s ease forwards;
+  pointer-events: none;
+}
+
+#preloader.split .preloader-panel.top {
+  transform: translateY(-100%);
+}
+
+#preloader.split .preloader-panel.bottom {
+  transform: translateY(100%);
+}
+
+#preloader.hidden {
+  display: none;
+}
+
+/* ===== 2. HERO: CHỮ TRÁI - ẢNH PHẢI MỜ DẦN SANG ĐEN (KHÔNG BAO GIỜ NHẢY XUỐNG DÒNG) ===== */
+.hero {
+  position: relative;
+  min-height: clamp(460px, 78vh, 720px);
+  display: flex;
+  align-items: center;
+  background: var(--bg);
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Ảnh luôn cố định nửa bên phải */
+.hero-media-bg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 62%;
+  z-index: 1;
+  background: #0d1610;
+}
+
+.hero-media-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.hero-img-placeholder {
+  display: none;
+  position: absolute;
+  inset: 0;
+  padding-left: 26%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* Lớp phủ mờ dần từ đen tuyệt đối bên trái sang trong suốt bên phải */
+.hero-fade-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(7, 11, 8, 0.25) 0%, transparent 18%, transparent 82%, var(--bg) 100%),
+    linear-gradient(
+      90deg,
+      var(--bg) 0%,
+      var(--bg) 38%,
+      rgba(7, 11, 8, 0.88) 52%,
+      rgba(7, 11, 8, 0.35) 72%,
+      rgba(7, 11, 8, 0.06) 100%
+    );
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  padding-top: 48px;
+  padding-bottom: 48px;
+}
+
+/* Khối chữ luôn giữ bên trái, co giãn mượt theo độ rộng màn hình */
+.hero-text {
+  width: 55%;
+  max-width: 580px;
+  min-width: 240px;
+}
+
+.hero-slogan {
+  font-size: clamp(1.75rem, 4.2vw, 3.15rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  margin-bottom: 18px;
+  color: var(--text);
+}
+
+.accent-text {
+  color: var(--accent);
+}
+
+.hero-desc {
+  color: var(--muted);
+  font-size: clamp(0.88rem, 1.3vw, 1.02rem);
+  line-height: 1.7;
+  margin-bottom: 28px;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* ===== 3. STORY ===== */
+.story-grid {
+  display: grid;
+  grid-template-columns: 0.95fr 1.15fr;
+  gap: 48px;
+  align-items: center;
+}
+
+.story-content .body-text {
+  margin-bottom: 16px;
+}
+
+.timeline-mini {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-left: 2px solid var(--accent-deep);
+  padding-left: 16px;
+}
+
+.tl-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.tl-date {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.tl-label {
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+/* ===== 4. FEATURED AQUACORE ===== */
+.featured-card {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 40px;
+  align-items: center;
+  background: linear-gradient(135deg, #0b161d 0%, #0d140f 100%);
+  border: 1px solid #1a3342;
+  border-radius: 18px;
+  padding: 36px;
+}
+
+.ocean-accent {
+  color: var(--ocean);
+}
+
+.featured-info .body-text {
+  margin-bottom: 24px;
+}
+
+/* ===== 5. HỆ THỐNG BĂNG CHUYỀN (THÀNH TỰU, ĐỐI TÁC, HOẠT ĐỘNG) ===== */
+.marquee-viewport {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  container-type: inline-size;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll var(--speed, 24s) linear infinite;
+}
+
+.marquee-viewport:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+.marquee-group {
+  display: flex;
+  gap: var(--gap, 22px);
+  padding-right: var(--gap, 22px);
+}
+
+.marquee-slide {
+  flex: 0 0 calc((100cqw - (var(--visible, 3) - 1) * var(--gap, 22px)) / var(--visible, 3));
+}
+
+@keyframes marqueeScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Thẻ Thành tựu trong băng chuyền */
+.award-card {
+  height: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+}
+
+.award-year {
+  align-self: flex-start;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: rgba(118, 224, 54, 0.12);
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+
+.award-card .body-text {
+  font-size: var(--fs-small);
+}
+
+/* Logo Đối tác trong băng chuyền */
+.partners-block {
+  margin-top: 64px;
+  padding-top: 44px;
+  border-top: 1px solid var(--border);
+}
+
+.partners-heading {
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 28px;
+}
+
+.partner-logo-card {
+  height: 104px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.25s ease;
+}
+
+.partner-logo-card:hover {
+  border-color: var(--accent);
+}
+
+.partner-logo-card img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.partner-fallback {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+/* Ảnh Hoạt động trong băng chuyền */
+.activity-card {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.activity-card .media-frame {
+  border: none;
+  border-radius: 0;
+}
+
+.activity-caption {
+  padding: 12px 16px;
+  font-size: var(--fs-small);
+  color: var(--text);
+  font-weight: 500;
+  text-align: center;
+  border-top: 1px solid var(--border);
+}
+/* ===== 6. CONTACT (CANH GIỮA CÂN ĐỐI: TRÁI THÔNG TIN - PHẢI FORM) ===== */
+.contact-lead {
+  margin: 0 auto;
+}
+
+.contact-grid {
+  max-width: 980px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 44px;
+  align-items: center;
+}
+
+.contact-info-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px;
+}
+
+.contact-list {
+  list-style: none;
+  margin: 16px 0 26px;
+}
+
+.contact-list li {
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: var(--fs-body);
+}
+
+.contact-list strong {
+  color: var(--text);
+}
+
+.contact-list a:hover {
+  color: var(--accent);
+}
+
+.social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.social-btn {
+  width: 46px;
+  height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  transition: all 0.22s ease;
+}
+
+.social-btn svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+.social-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(118, 224, 54, 0.22);
+}
+
+.contact-form {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-group label {
+  display: block;
+  font-size: var(--fs-small);
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  padding: 11px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--fs-body);
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* Responsive (Lưu ý: phần .hero vẫn giữ chữ trái - ảnh phải trên 1 hàng) */
+@media (max-width: 820px) {
+  .story-grid,
+  .featured-card,
+  .contact-grid {
+    grid-template-columns: 1fr;
+  }
+  .marquee-viewport {
+    --visible: 1 !important;
+  }
+  .partners-viewport {
+    --visible: 2 !important;
+  }
+}
+/* Canh đều đoạn mô tả phần Hero */
+.hero-desc {
+  text-align: justify;
+  text-justify: inter-word;
+}
+
+/* Tiêu đề đồng bộ cho cả 3 mục: Thành tựu, Đơn vị đồng hành, Hoạt động của BIOPETRA */
+.marquee-heading {
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 28px;
+}
+
+/* Giữ câu mô tả Liên hệ nằm gọn trên 1 dòng, căn giữa */
+.contact-head {
+  max-width: 960px;
+}
+
+.contact-lead {
+  text-align: center;
+  margin: 0 auto;
+}

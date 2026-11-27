@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AquaCore — BIOPETRA Coral Restoration Venture</title>
+  <meta name="description" content="AquaCore: Bio-substrates for building coral reefs." />
+
+  <meta property="og:title" content="AquaCore — BIOPETRA" />
+  <meta property="og:description" content="SHAPE TODAY, SAVE TOMORROW" />
+  <meta property="og:image" content="images/logo-light.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/common.css" />
+  <link rel="stylesheet" href="css/aquacore.css" />
+</head>
+<body class="theme-aquacore">
+
+  <!-- THANH ĐIỀU HƯỚNG -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <img src="images/logo-dark.png" alt="BIOPETRA" class="brand-logo" />
+        <span class="brand-text">BIOPETRA</span>
+      </a>
+
+      <button class="menu-toggle" id="menu-toggle" aria-label="Toggle Menu">☰</button>
+
+      <nav class="nav-links" id="nav-links">
+        <a href="index.html" data-i18n="nav_home">Home</a>
+
+        <div class="dropdown">
+          <button class="dropbtn active" type="button">
+            <span data-i18n="nav_projects">Projects</span>
+            <span class="arrow">▾</span>
+          </button>
+          <div class="dropdown-content">
+            <a href="aquacore.html">
+              <strong>AquaCore</strong>
+              <span data-i18n="nav_aquacore_sub">Coral Restoration Bio-Substrates</span>
+            </a>
+          </div>
+        </div>
+
+        <a href="team.html" data-i18n="nav_team">Team</a>
+        <a href="index.html#contact" data-i18n="nav_contact">Contact</a>
+
+        <button id="lang-toggle" class="lang-btn" type="button">VN | EN</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. HERO RẠN SAN HÔ TƯƠNG TÁC -->
+    <section id="aq-hero" class="aq-hero">
+      <div class="ocean-rays"></div>
+      <canvas id="marine-canvas" aria-hidden="true"></canvas>
+
+      <div class="container aq-hero-content">
+        <h1 class="aq-title">AquaCore</h1>
+        <p class="aq-subtitle" data-i18n="aq_hero_desc">Bio-substrates for building coral reefs.</p>
+        <div class="aq-hero-actions">
+          <a href="#technology" class="btn btn-ocean" data-i18n="aq_btn_tech">Technology</a>
+          <a href="#roadmap" class="btn btn-outline" data-i18n="aq_btn_roadmap">Roadmap</a>
+        </div>
+      </div>
+
+      <div id="reef-floor" class="reef-floor" aria-hidden="true"></div>
+    </section>
+
+    <!-- 2. VIDEO TỰ PHÁT KHI LƯỚT QUA: AQUACORE LÀ GÌ? -->
+    <section id="what-is-aquacore" class="section aq-video-section">
+      <div class="container reveal-up">
+        <h2 class="video-heading" data-i18n="aq_vid_title">What is AquaCore?</h2>
+        <div class="aq-video-box">
+          <video
+            id="aq-intro-video"
+            class="aq-video-player"
+            muted
+            playsinline
+            loop
+            controls
+            preload="metadata"
+            poster="images/AquaCore_video_poster.jpg"
+          >
+            <source src="images/AquaCore_video.mp4" type="video/mp4" />
+          </video>
+          <div id="aq-video-fallback" class="video-fallback">
+            <div class="play-badge">▶</div>
+            <span>images/AquaCore_video.mp4</span>
+            <small data-i18n="aq_vid_ph">Place your intro video at images/AquaCore_video.mp4</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. VẤN ĐỀ (ẢNH Ở TRÊN, CHÚ THÍCH & NỘI DUNG Ở DƯỚI) -->
+    <section id="problem" class="section section-alt">
+      <div class="container">
+        <div class="section-head center reveal-up">
+          <h2 class="section-title" data-i18n="aq_prob_title">The Problem</h2>
+        </div>
+
+        <div class="three-grid">
+          <figure class="problem-card reveal-up">
+            <div class="media-frame">
+              <img src="images/AquaCore_1.jpg" alt="Coral Reef Degradation" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              <div class="img-placeholder">
+                <span>images/AquaCore_1.jpg</span>
+                <small data-i18n="aq_p1_title">Accelerating Reef Degradation</small>
+              </div>
+            </div>
+            <figcaption class="problem-caption">
+              <h3 class="card-title" data-i18n="aq_p1_title">Accelerating Reef Degradation</h3>
+              <p class="body-text" data-i18n="aq_p1_desc">
+                Ocean warming, pollution, and human activity threaten marine biodiversity, fisheries, and coastal tourism. Globally, coral reef ecosystem services—including fisheries, tourism, and coastal protection—are valued at an estimated $375 billion per year.
+              </p>
+            </figcaption>
+          </figure>
+
+          <figure class="problem-card reveal-up">
+            <div class="media-frame">
+              <img src="images/AquaCore_2.jpg" alt="Conventional Substrates" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              <div class="img-placeholder">
+                <span>images/AquaCore_2.jpg</span>
+                <small data-i18n="aq_p2_title">Limits of Conventional Substrates</small>
+              </div>
+            </div>
+            <figcaption class="problem-caption">
+              <h3 class="card-title" data-i18n="aq_p2_title">Limits of Conventional Substrates</h3>
+              <p class="body-text" data-i18n="aq_p2_desc">
+                Conventional substrates each carry drawbacks: concrete raises surface pH (11.0–12.0) with high carbon emissions, ceramics require high-temperature firing, metal frames corrode in seawater, natural rock is limited, and synthetic 3D-printed polymers remain costly. Some studies record post-restoration survival rates of only 5–11%.
+              </p>
+            </figcaption>
+          </figure>
+
+          <figure class="problem-card reveal-up">
+            <div class="media-frame">
+              <img src="images/AquaCore_3.jpg" alt="Oyster Shell and Fly Ash Waste" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              <div class="img-placeholder">
+                <span>images/AquaCore_3.jpg</span>
+                <small data-i18n="aq_p3_title">Underutilized Secondary Waste</small>
+              </div>
+            </div>
+            <figcaption class="problem-caption">
+              <h3 class="card-title" data-i18n="aq_p3_title">Underutilized Secondary Waste</h3>
+              <p class="body-text" data-i18n="aq_p3_desc">
+                Large volumes of seafood oyster shells and coal-plant fly ash in Vietnam remain underused, creating an opportunity to link waste circularity with marine restoration.
+              </p>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. CÔNG NGHỆ: BƯỚC 1 THÍCH NGHI VI KHUẨN & KHOÁNG HÓA -> BƯỚC 2 KHẢO SÁT MÔ PHỎNG -->
+    <section id="technology" class="section">
+      <div class="container">
+        <div class="section-head center reveal-up">
+          <h2 class="section-title" data-i18n="aq_tech_title">Technology</h2>
+        </div>
+
+        <!-- Giai đoạn 1: Thích nghi vi khuẩn & Khoáng hóa -->
+        <div class="tech-stage reveal-up">
+          <div class="stage-label" data-i18n="aq_tech_s1_badge">01 • MARINE ADAPTATION &amp; BIOMINERALIZATION</div>
+
+          <div class="tech-photo-grid two-cols">
+            <figure class="tech-figure">
+              <div class="media-frame square-frame">
+                <img src="images/AquaCore_4.jpg" alt="Saltwater-adapted Sporosarcina pasteurii DSM 33" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                <div class="img-placeholder">
+                  <span>images/AquaCore_4.jpg</span>
+                  <small>Sporosarcina pasteurii DSM 33</small>
+                </div>
+              </div>
+              <figcaption class="photo-caption" data-i18n-html="aq_tech_s1_img1">
+                Pure culture of saltwater-adapted <em>Sporosarcina pasteurii</em> DSM 33
+              </figcaption>
+            </figure>
+
+            <figure class="tech-figure">
+              <div class="media-frame square-frame">
+                <img src="images/AquaCore_5.jpg" alt="Stereomicroscopy of Precipitate" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                <div class="img-placeholder">
+                  <span>images/AquaCore_5.jpg</span>
+                  <small>Stereomicroscopy of Precipitate</small>
+                </div>
+              </div>
+              <figcaption class="photo-caption" data-i18n="aq_tech_s1_img2">
+                Stereomicroscopy of Precipitate
+              </figcaption>
+            </figure>
+          </div>
+
+          <div class="tech-notes">
+            <p class="body-text" data-i18n-html="aq_tech_s1_p1">
+              <strong class="tech-lead-key">MARINE ADAPTATION:</strong> We adapted the freshwater bacterial strain <em>Sporosarcina pasteurii</em> DSM 33 to grow in high-salinity seawater, enabling active biomineralization directly in marine conditions.
+            </p>
+            <p class="body-text" data-i18n-html="aq_tech_s1_p2">
+              <strong class="tech-lead-key">MINERALOGICAL MIMICRY:</strong> In a seawater environment, the adapted strain promotes precipitation of magnesian calcite, replicating the mineralogical composition of natural coral reefs to accelerate coating formation on the substrate.
+            </p>
+          </div>
+        </div>
+
+        <!-- Giai đoạn 2: Khảo sát trong điều kiện mô phỏng -->
+        <div class="tech-stage reveal-up">
+          <div class="stage-label" data-i18n="aq_tech_s2_badge">02 • CONTROLLED SIMULATION &amp; CORAL VALIDATION</div>
+
+          <div class="tech-photo-grid three-cols">
+            <figure class="tech-figure">
+              <div class="media-frame">
+                <img src="images/AquaCore_6.jpg" alt="Controlled R&D System" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                <div class="img-placeholder">
+                  <span>images/AquaCore_6.jpg</span>
+                  <small>Controlled R&amp;D System</small>
+                </div>
+              </div>
+              <figcaption class="photo-caption" data-i18n="aq_tech_s2_img1">Controlled R&amp;D System</figcaption>
+            </figure>
+
+            <figure class="tech-figure">
+              <div class="media-frame">
+                <img src="images/AquaCore_7.jpg" alt="Frags on AquaCore Gen 1" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                <div class="img-placeholder">
+                  <span>images/AquaCore_7.jpg</span>
+                  <small>Frags on AquaCore Gen 1</small>
+                </div>
+              </div>
+              <figcaption class="photo-caption" data-i18n="aq_tech_s2_img2">Frags on AquaCore Gen 1</figcaption>
+            </figure>
+
+            <figure class="tech-figure">
+              <div class="media-frame">
+                <img src="images/AquaCore_8.jpg" alt="Ethical Parent Colony" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                <div class="img-placeholder">
+                  <span>images/AquaCore_8.jpg</span>
+                  <small>Ethical Parent Colony</small>
+                </div>
+              </div>
+              <figcaption class="photo-caption" data-i18n="aq_tech_s2_img3">Ethical Parent Colony</figcaption>
+            </figure>
+          </div>
+
+          <div class="tech-notes">
+            <p class="body-text" data-i18n-html="aq_tech_s2_p1">
+              <strong class="tech-lead-key">CONTROLLED R&amp;D ECOSYSTEM:</strong> Recirculating marine tank systems simulate oceanic parameters for controlled evaluation of substrate stability and biocompatibility.
+            </p>
+            <p class="body-text" data-i18n-html="aq_tech_s2_p2">
+              <strong class="tech-lead-key">ETHICAL PROPAGATION &amp; VALIDATION:</strong> Sourcing fragments solely from lab-grown parent colonies avoids impact on natural reefs. In controlled laboratory trials on AquaCore biomimetic substrates, coral fragments recorded a survival rate of <span class="highlight-date">96.67% (± 5.77%)</span>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. SẢN PHẨM & DỊCH VỤ (MÔ PHỎNG KHỐI LỤC GIÁC MỌC SAN HÔ & THU HÚT SINH VẬT BIỂN) -->
+    <section id="solutions" class="section section-alt">
+      <div class="container">
+        <div class="section-head center reveal-up">
+          <h2 class="section-title" data-i18n="aq_sol_title">Products &amp; Services</h2>
+        </div>
+
+        <!-- Khung mô phỏng cấu trúc giá thể lục giác phát triển thành rạn san hô -->
+        <div class="reef-sim-wrapper reveal-up" id="reef-sim-wrapper">
+          <canvas id="reef-growth-canvas"></canvas>
+          <div class="sim-controls">
+            <span id="sim-status-label" class="sim-status-label" data-i18n="aq_sim_stage_0">Geopolymer Bio-Module</span>
+            <button id="sim-replay-btn" class="sim-replay-btn" type="button" data-i18n="aq_sim_replay">↺ Replay</button>
+          </div>
+        </div>
+
+        <div class="two-grid solutions-cards reveal-up">
+          <div class="aq-card">
+            <span class="pill" data-i18n="aq_s1_tag">PRODUCT</span>
+            <h3 class="card-title" data-i18n="aq_s1_title">Circular Bio-Substrates</h3>
+            <p class="body-text" data-i18n="aq_s1_desc">
+              Customizable geopolymer and MICP-coated modules—from coral nursery plugs to multi-chamber hexagonal reef domes designed for marine protected areas, research institutes, and reef tanks.
+            </p>
+          </div>
+          <div class="aq-card">
+            <span class="pill" data-i18n="aq_s2_tag">B2B / B2G SERVICE</span>
+            <h3 class="card-title" data-i18n="aq_s2_title">Artificial Reef Creation Services</h3>
+            <p class="body-text" data-i18n="aq_s2_desc">
+              Complete deployment packages for coastal eco-resorts, ESG/CSR programs, and conservation agencies—building stable habitats that accelerate coral recovery and attract reef biodiversity.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. LỘ TRÌNH DẠNG CON ĐƯỜNG ĐANG ĐI -->
+    <section id="roadmap" class="section">
+      <div class="container">
+        <div class="section-head center reveal-up">
+          <h2 class="section-title" data-i18n="aq_rm_title">Roadmap</h2>
+        </div>
+
+        <div class="road-timeline reveal-up">
+          <!-- Con đường uốn lượn chạy ngang nối 4 chặng (hiển thị trên máy tính) -->
+          <svg class="road-svg" viewBox="0 0 1120 260" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="roadProgress" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#00b4d8" />
+                <stop offset="44%" stop-color="#48cae4" />
+                <stop offset="48%" stop-color="rgba(72, 202, 228, 0.12)" />
+                <stop offset="100%" stop-color="rgba(72, 202, 228, 0.08)" />
+              </linearGradient>
+            </defs>
+            <!-- Mặt đường nền -->
+            <path class="road-base" d="M 30 165 C 180 230, 290 60, 440 105 C 590 150, 690 225, 835 160 C 950 110, 1020 82, 1090 95" />
+            <!-- Phần đường đã & đang đi phát sáng -->
+            <path class="road-lit" d="M 30 165 C 180 230, 290 60, 440 105 C 590 150, 690 225, 835 160 C 950 110, 1020 82, 1090 95" stroke="url(#roadProgress)" />
+            <!-- Vạch kẻ tim đường nét đứt -->
+            <path class="road-dash" d="M 30 165 C 180 230, 290 60, 440 105 C 590 150, 690 225, 835 160 C 950 110, 1020 82, 1090 95" />
+          </svg>
+
+          <div class="road-stops">
+            <!-- Chặng 1 -->
+            <div class="road-stop stop-1 is-done">
+              <div class="road-pin"></div>
+              <div class="stop-body">
+                <span class="stop-date" data-i18n="aq_rm1_date">5/26 – 8/26</span>
+                <h3 class="stop-title" data-i18n="aq_rm1_sub">Bio-Mineral Coating</h3>
+                <ul class="stop-list">
+                  <li data-i18n="aq_rm1_l1">Lab validation completed</li>
+                  <li data-i18n-html="aq_rm1_l2"><span class="highlight-date">96.67%</span> coral survival rate</li>
+                  <li data-i18n-html="aq_rm1_l3"><span class="highlight-date">33%</span> faster coral attachment</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Chặng 2 (Đang thực hiện) -->
+            <div class="road-stop stop-2 is-current">
+              <div class="road-pin"></div>
+              <div class="stop-body">
+                <span class="stop-date" data-i18n="aq_rm2_date">8/26 – Present</span>
+                <h3 class="stop-title" data-i18n="aq_rm2_sub">Geopolymer Integration</h3>
+                <ul class="stop-list">
+                  <li data-i18n="aq_rm2_l1">Transition to geopolymer core</li>
+                  <li data-i18n="aq_rm2_l2">Closed-loop nutrient recovery system</li>
+                  <li data-i18n="aq_rm2_l3">Mix formulation optimization</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Chặng 3 -->
+            <div class="road-stop stop-3">
+              <div class="road-pin"></div>
+              <div class="stop-body">
+                <span class="stop-date" data-i18n="aq_rm3_date">11/26 – 5/27</span>
+                <h3 class="stop-title" data-i18n="aq_rm3_sub">Field Trials &amp; Retail</h3>
+                <ul class="stop-list">
+                  <li data-i18n="aq_rm3_l1">Open-ocean field deployment</li>
+                  <li data-i18n="aq_rm3_l2">In-situ coral growth data collection</li>
+                  <li data-i18n="aq_rm3_l3">Coral substrate retail launch</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Chặng 4 -->
+            <div class="road-stop stop-4">
+              <div class="road-pin"></div>
+              <div class="stop-body">
+                <span class="stop-date" data-i18n="aq_rm4_date">Beyond 5/27</span>
+                <h3 class="stop-title" data-i18n="aq_rm4_sub">Reef Creation Services</h3>
+                <ul class="stop-list">
+                  <li data-i18n="aq_rm4_l1">Industrial-scale manufacturing</li>
+                  <li data-i18n="aq_rm4_l2">Marine reserve &amp; NGO partnerships</li>
+                  <li data-i18n="aq_rm4_l3">B2B artificial reef creation services</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. KÊU GỌI HỢP TÁC -->
+    <section class="section section-alt">
+      <div class="container cta-box reveal-up">
+        <h2 class="section-title" data-i18n="aq_cta_title">Interested in Field Trials or Pilot Collaboration?</h2>
+        <p class="body-text cta-lead" data-i18n="aq_cta_desc">Connect with the BIOPETRA team to discuss research validation, coastal resort ESG programs, or investment.</p>
+        <a href="index.html#contact" class="btn btn-ocean" data-i18n="aq_cta_btn">Contact BIOPETRA →</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="images/logo-dark.png" alt="BIOPETRA" class="footer-logo" />
+        <span><strong>BIOPETRA</strong> — SHAPE TODAY, SAVE TOMORROW</span>
+      </div>
+      <div class="footer-copy">© 2026 BIOPETRA. All rights reserved.</div>
+    </div>
+  </footer>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/aquacore-i18n.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/reef-hero.js"></script>
+  <script src="js/aquacore-sim.js"></script>
+</body>
+</html>

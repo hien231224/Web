@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team — BIOPETRA</title>
+  <meta name="description" content="Meet the founder and members behind BIOPETRA." />
+
+  <meta property="og:title" content="Team — BIOPETRA" />
+  <meta property="og:description" content="SHAPE TODAY, SAVE TOMORROW" />
+  <meta property="og:image" content="images/logo-light.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/common.css" />
+  <link rel="stylesheet" href="css/team.css" />
+</head>
+<body class="theme-biopetra">
+
+  <!-- THANH ĐIỀU HƯỚNG -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <img src="images/logo-dark.png" alt="BIOPETRA" class="brand-logo" />
+        <span class="brand-text">BIOPETRA</span>
+      </a>
+
+      <button class="menu-toggle" id="menu-toggle" aria-label="Toggle Menu">☰</button>
+
+      <nav class="nav-links" id="nav-links">
+        <a href="index.html" data-i18n="nav_home">Home</a>
+
+        <div class="dropdown">
+          <button class="dropbtn" type="button">
+            <span data-i18n="nav_projects">Projects</span>
+            <span class="arrow">▾</span>
+          </button>
+          <div class="dropdown-content">
+            <a href="aquacore.html">
+              <strong>AquaCore</strong>
+              <span data-i18n="nav_aquacore_sub">Coral Restoration Bio-Substrates</span>
+            </a>
+          </div>
+        </div>
+
+        <a href="team.html" class="active" data-i18n="nav_team">Team</a>
+        <a href="index.html#contact" data-i18n="nav_contact">Contact</a>
+
+        <button id="lang-toggle" class="lang-btn" type="button">VN | EN</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. HERO TRANG ĐỘI NGŨ -->
+    <section class="team-hero">
+      <div class="team-hero-glow"></div>
+      <div class="container team-hero-inner reveal-up">
+        <p class="eyebrow" data-i18n="team_eyebrow">THE PEOPLE BEHIND BIOPETRA</p>
+        <h1 class="team-title" data-i18n="team_title">Our Team</h1>
+        <p class="team-subtitle" data-i18n="team_subtitle">
+          A multidisciplinary team of researchers and builders turning biotechnology into real-world environmental ventures.
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. FOUNDER -->
+    <section class="section">
+      <div class="container">
+        <div class="team-group-head reveal-up">
+          <h2 class="team-group-title" data-i18n="team_sec_founder">Founder</h2>
+        </div>
+        <div id="founder-grid" class="founder-grid"></div>
+      </div>
+    </section>
+
+    <!-- 3. THÀNH VIÊN -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="team-group-head reveal-up">
+          <h2 class="team-group-title" data-i18n="team_sec_members">Members</h2>
+        </div>
+        <div id="members-grid" class="members-grid"></div>
+      </div>
+    </section>
+
+    <!-- 4. KÊU GỌI THAM GIA / HỢP TÁC -->
+    <section class="section">
+      <div class="container team-cta reveal-up">
+        <h2 class="section-title" data-i18n="team_cta_title">Want to Collaborate or Join BIOPETRA?</h2>
+        <p class="body-text team-cta-lead" data-i18n="team_cta_desc">
+          We welcome passionate researchers, students, and partners who share our mission of translating biotechnology into measurable environmental impact.
+        </p>
+        <a href="index.html#contact" class="btn btn-primary" data-i18n="team_cta_btn">Get in Touch →</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="images/logo-dark.png" alt="BIOPETRA" class="footer-logo" />
+        <span><strong>BIOPETRA</strong> — SHAPE TODAY, SAVE TOMORROW</span>
+      </div>
+      <div class="footer-copy">© 2026 BIOPETRA. All rights reserved.</div>
+    </div>
+  </footer>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/team-i18n.js"></script>
+  <script src="js/team-data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
