@@ -7,7 +7,6 @@ const translations = {
     nav_team: "Team",
     nav_contact: "Contact",
 
-    home_eyebrow: "APPLIED BIOTECHNOLOGY R&D & VENTURES",
     home_hero_desc: "BIOPETRA bridges laboratory biotechnology with real-world ventures—turning scientific research into practical, scalable solutions for ecosystems and sustainable development.",
     btn_explore_aquacore: "Explore AquaCore",
     btn_partner: "Partner With Us",
@@ -45,7 +44,6 @@ const translations = {
     nav_team: "Đội ngũ",
     nav_contact: "Liên hệ",
 
-    home_eyebrow: "NGHIÊN CỨU ỨNG DỤNG & KHỞI NGHIỆP CÔNG NGHỆ SINH HỌC",
     home_hero_desc: "BIOPETRA kết nối nghiên cứu công nghệ sinh học từ phòng thí nghiệm với các dự án khởi nghiệp—chuyển hóa kết quả khoa học thành những giải pháp thực tiễn, có thể mở rộng vì môi trường và phát triển bền vững.",
     btn_explore_aquacore: "Khám phá AquaCore",
     btn_partner: "Hợp tác với chúng tôi",
