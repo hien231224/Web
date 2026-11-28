@@ -6,13 +6,13 @@
 // 1. FOUNDER
 const TEAM_FOUNDERS = [
   {
-    photo: "images/Team_1.jpg",
-    name_en: "[Founder Name]",
-    name_vi: "[Họ và tên Founder]",
-    role_en: "Founder",
-    role_vi: "Founder",
-    bio_en: "Founder profile and background will be updated here.",
-    bio_vi: "Thông tin giới thiệu và định hướng của Founder sẽ được cập nhật tại đây."
+    photo: "images/Team_1.png",
+    name_en: "[Nguyen Van Hien]",
+    name_vi: "[Nguyễn Văn Hiển]",
+    role_en: "Founder & Team lead",
+    role_vi: "Founder & Team lead",
+    bio_en: "Biotechnology Engineer from Ho Chi Minh City University of Industry and Trade (HUIT). His research focuses on microbially induced carbonate precipitation (MICP), upcycling waste byproducts into bio-materials, and coral propagation. Following his research internship at the Institute of Oceanography in Nha Trang, he founded BIOPETRA to lead the development and field deployment of AquaCore.",
+    bio_vi: "Kỹ sư Công nghệ Sinh học tốt nghiệp Trường Đại học Công Thương TP. Hồ Chí Minh (HUIT). Hướng nghiên cứu tập trung vào khoáng hóa sinh học (MICP), tái chế phế phẩm thành vật liệu sinh học và nuôi cấy phục hồi san hô. Sau quá trình thực tập tại Viện Hải dương học Nha Trang, anh sáng lập BIOPETRA để phát triển và đưa dự án AquaCore vào thử nghiệm thực tế."
   }
 ];
 
@@ -20,39 +20,48 @@ const TEAM_FOUNDERS = [
 const TEAM_MEMBERS = [
   {
     photo: "images/Team_2.jpg",
-    name_en: "[Member Name 1]",
-    name_vi: "[Họ và tên 1]",
-    role_en: "[Role]",
-    role_vi: "[Vai trò]",
-    dept_en: "[Department / Focus]",
-    dept_vi: "[Tiểu ban / Phụ trách]"
+    name_en: "[Nguyen Ho Thien Thao]",
+    name_vi: "[Nguyễn Hồ Thiên Thảo]",
+    role_en: "[Circular Systems Researcher]",
+    role_vi: "[Phụ trách Hệ tuần hoàn]",
+    dept_en: "[Microalgae & Water Treatment]",
+    dept_vi: "[Vi tảo & Xử lý nước thải]"
   },
   {
     photo: "images/Team_3.jpg",
-    name_en: "[Member Name 2]",
-    name_vi: "[Họ và tên 2]",
-    role_en: "[Role]",
-    role_vi: "[Vai trò]",
-    dept_en: "[Department / Focus]",
-    dept_vi: "[Tiểu ban / Phụ trách]"
+    name_en: "[Tran Thi Nha Phuong]",
+    name_vi: "[Trần Thị Nhã Phương]",
+    role_en: "[Bio-Materials Researcher]",
+    role_vi: "[Nghiên cứu Vật liệu]",
+    dept_en: "[Geopolymer & Upcycled Materials]",
+    dept_vi: "[Vật liệu Geopolymer & Phế phẩm]"
   },
   {
     photo: "images/Team_4.jpg",
-    name_en: "[Member Name 3]",
-    name_vi: "[Họ và tên 3]",
-    role_en: "[Role]",
-    role_vi: "[Vai trò]",
-    dept_en: "[Department / Focus]",
-    dept_vi: "[Tiểu ban / Phụ trách]"
+    name_en: "[Tran Nguyen Nam Phuong]",
+    name_vi: "[Trần Nguyễn Nam Phương]",
+    role_en: "[Microbiology Researcher]",
+    role_vi: "[Kỹ thuật viên Vi sinh]",
+    dept_en: "[Microbial Culture]",
+    dept_vi: "[Nuôi cấy & Thuần hóa vi khuẩn]"
   },
   {
     photo: "images/Team_5.jpg",
-    name_en: "[Member Name 4]",
-    name_vi: "[Họ và tên 4]",
-    role_en: "[Role]",
-    role_vi: "[Vai trò]",
-    dept_en: "[Department / Focus]",
-    dept_vi: "[Tiểu ban / Phụ trách]"
+    name_en: "[Nguyen Khanh Linh]",
+    name_vi: "[Nguyễn Khánh Linh]",
+    role_en: "[Business Development]",
+    role_vi: "[Phát triển Kinh doanh]",
+    dept_en: "[Partnerships & Commercialization]",
+    dept_vi: "[Đối tác & Thương mại hóa]"
+  },
+  {
+    photo: "images/Team_6.jpg",
+    name_en: "[Hoang Khanh Linh]",
+    name_vi: "[Hoàng Khánh Linh]",
+    role_en: "[Finance Coordinator]",
+    role_vi: "[Phụ trách Tài chính]",
+    dept_en: "[Budgeting & Finance]",
+    dept_vi: "[Dự trù kinh phí & Quỹ nhóm]"
   }
 ];
 
