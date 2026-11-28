@@ -139,7 +139,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // Muốn thêm từ khóa/dự án mới vào tìm kiếm sau này, chỉ cần thêm 1 khối vào mảng SITE_SEARCH_INDEX
 const SITE_SEARCH_INDEX = [
   {
-    url: "index.html",
+    url: "/",
     cat_en: "Page", cat_vi: "Trang",
     title_en: "Home — BIOPETRA", title_vi: "Trang chủ — BIOPETRA",
     desc_en: "Shape Today, Save Tomorrow — Biotechnology R&D & Ventures.",
@@ -147,7 +147,7 @@ const SITE_SEARCH_INDEX = [
     keywords: "home trang chu biopetra slogan shape today save tomorrow"
   },
   {
-    url: "index.html#story",
+    url: "/#story",
     cat_en: "Home", cat_vi: "Trang chủ",
     title_en: "Our Story (BIOPETRA)", title_vi: "Câu chuyện của BIOPETRA",
     desc_en: "Founded 01/01/2026 and pivoted to venture building on 30/05/2026.",
@@ -155,7 +155,7 @@ const SITE_SEARCH_INDEX = [
     keywords: "story cau chuyen lich su thanh lap khoi nghiep 2026"
   },
   {
-    url: "index.html#achievements-marquee",
+    url: "/#achievements-marquee",
     cat_en: "Home", cat_vi: "Trang chủ",
     title_en: "Achievements & Awards", title_vi: "Thành tựu & Giải thưởng",
     desc_en: "HUIT Startup Second Prize, Student Scientific Research, Design & Manufacturing.",
@@ -163,7 +163,7 @@ const SITE_SEARCH_INDEX = [
     keywords: "thanh tuu giai thuong award huit startup nckh thiet ke che tao"
   },
   {
-    url: "index.html#partners-marquee",
+    url: "/#partners-marquee",
     cat_en: "Home", cat_vi: "Trang chủ",
     title_en: "Partners & Collaborators", title_vi: "Đơn vị đồng hành & Hợp tác",
     desc_en: "Institute of Oceanography (Nha Trang), RE:ACT Program.",
@@ -171,7 +171,7 @@ const SITE_SEARCH_INDEX = [
     keywords: "doi tac dong hanh hop tac partners vien hai duong hoc nha trang react undp"
   },
   {
-    url: "index.html#activities-marquee",
+    url: "/#activities-marquee",
     cat_en: "Home", cat_vi: "Trang chủ",
     title_en: "BIOPETRA Activities", title_vi: "Hoạt động của BIOPETRA",
     desc_en: "Laboratory work, experimental coral tanks, competitions and exhibitions.",
@@ -179,7 +179,7 @@ const SITE_SEARCH_INDEX = [
     keywords: "hoat dong hinh anh gallery lab thi dau trien lam"
   },
   {
-    url: "index.html#contact",
+    url: "/#contact",
     cat_en: "Contact", cat_vi: "Liên hệ",
     title_en: "Contact BIOPETRA", title_vi: "Liên hệ BIOPETRA",
     desc_en: "Email biopetra26@gmail.com, Phone, WhatsApp, Zalo, Facebook, TikTok, YouTube.",
@@ -187,7 +187,7 @@ const SITE_SEARCH_INDEX = [
     keywords: "lien he contact gmail email sdt phone zalo whatsapp facebook tiktok youtube form"
   },
   {
-    url: "aquacore.html",
+    url: "/aquacore",
     cat_en: "Project", cat_vi: "Dự án",
     title_en: "AquaCore — Bio-Substrates for Coral Reefs", title_vi: "AquaCore — Giá thể sinh học kiến tạo rạn san hô",
     desc_en: "Flagship marine biotechnology venture for coral reef restoration.",
@@ -195,7 +195,7 @@ const SITE_SEARCH_INDEX = [
     keywords: "aquacore du an project san ho coral gia the substrate bien marine"
   },
   {
-    url: "aquacore.html#what-is-aquacore",
+    url: "/aquacore#what-is-aquacore",
     cat_en: "AquaCore", cat_vi: "AquaCore",
     title_en: "What is AquaCore? (Video)", title_vi: "AquaCore là gì? (Video)",
     desc_en: "Overview video introducing the AquaCore project.",
@@ -203,7 +203,7 @@ const SITE_SEARCH_INDEX = [
     keywords: "video what is aquacore la gi gioi thieu"
   },
   {
-    url: "aquacore.html#problem",
+    url: "/aquacore#problem",
     cat_en: "AquaCore", cat_vi: "AquaCore",
     title_en: "The Problem — Reef Loss & Waste", title_vi: "Vấn đề — Suy thoái san hô & Phế phẩm",
     desc_en: "Coral degradation, concrete substrate pH limits, oyster shells & fly ash.",
@@ -211,7 +211,7 @@ const SITE_SEARCH_INDEX = [
     keywords: "van de problem suy thoai be tong ph vo hau tro bay oyster fly ash"
   },
   {
-    url: "aquacore.html#technology",
+    url: "/aquacore#technology",
     cat_en: "AquaCore", cat_vi: "AquaCore",
     title_en: "Technology — MICP & Simulation", title_vi: "Công nghệ — Vi khuẩn thích nghi & Khoáng hóa",
     desc_en: "Saltwater-adapted Sporosarcina pasteurii DSM 33, magnesian calcite, 96.67% survival.",
@@ -219,7 +219,7 @@ const SITE_SEARCH_INDEX = [
     keywords: "cong nghe technology micp vi khuan sporosarcina pasteurii dsm 33 khoang hoa magnesian calcite mo phong"
   },
   {
-    url: "aquacore.html#solutions",
+    url: "/aquacore#solutions",
     cat_en: "AquaCore", cat_vi: "AquaCore",
     title_en: "Products & Services — Geopolymer Modules", title_vi: "Sản phẩm & Dịch vụ — Giá thể Geopolymer",
     desc_en: "Hexagonal geopolymer reef domes and artificial reef creation services.",
@@ -227,7 +227,7 @@ const SITE_SEARCH_INDEX = [
     keywords: "san pham dich vu product service geopolymer luc giac module ran nhan tao b2b"
   },
   {
-    url: "aquacore.html#roadmap",
+    url: "/aquacore#roadmap",
     cat_en: "AquaCore", cat_vi: "AquaCore",
     title_en: "AquaCore Roadmap", title_vi: "Lộ trình phát triển AquaCore",
     desc_en: "Lab validation, geopolymer integration, sea trials & commercial scaling.",
@@ -235,7 +235,7 @@ const SITE_SEARCH_INDEX = [
     keywords: "roadmap lo trinh ke hoach thuc dia thu nghiem ban le 2026 2027"
   },
   {
-    url: "team.html",
+    url: "/team",
     cat_en: "Page", cat_vi: "Trang",
     title_en: "Our Team — BIOPETRA", title_vi: "Đội ngũ BIOPETRA",
     desc_en: "Meet the founder and members behind BIOPETRA.",
@@ -243,7 +243,7 @@ const SITE_SEARCH_INDEX = [
     keywords: "team doi ngu thanh vien nhan su people"
   },
   {
-    url: "team.html#founder-grid",
+    url: "/team#founder-grid",
     cat_en: "Team", cat_vi: "Đội ngũ",
     title_en: "Founder", title_vi: "Founder",
     desc_en: "BIOPETRA founder profile.",
@@ -251,7 +251,7 @@ const SITE_SEARCH_INDEX = [
     keywords: "founder sang lap truong nhom leader nguyen van hien"
   },
   {
-    url: "team.html#members-grid",
+    url: "/team#members-grid",
     cat_en: "Team", cat_vi: "Đội ngũ",
     title_en: "Team Members", title_vi: "Thành viên nhóm",
     desc_en: "Browse BIOPETRA research and operations members.",
@@ -319,7 +319,7 @@ document.addEventListener("DOMContentLoaded", () => {
       TEAM_FOUNDERS.forEach((f) => {
         if (!f.name_en.startsWith("[")) {
           items.push({
-            url: "team.html#founder-grid",
+            url: "/team#founder-grid",
             cat_en: "Founder", cat_vi: "Founder",
             title_en: f.name_en, title_vi: f.name_vi,
             desc_en: f.role_en, desc_vi: f.role_vi,
@@ -332,7 +332,7 @@ document.addEventListener("DOMContentLoaded", () => {
       TEAM_MEMBERS.forEach((m) => {
         if (!m.name_en.startsWith("[")) {
           items.push({
-            url: "team.html#members-grid",
+            url: "/team#members-grid",
             cat_en: "Member", cat_vi: "Thành viên",
             title_en: m.name_en, title_vi: m.name_vi,
             desc_en: `${m.role_en} — ${m.dept_en}`, desc_vi: `${m.role_vi} — ${m.dept_vi}`,
