@@ -43,10 +43,10 @@ document.addEventListener("DOMContentLoaded", () => {
   let simActive = false;
 
   // Thông số hình học tính khớp khít cho 16 cột × 4 tầng so le (32 khối, không hở khe)
-  const BLOCK_R_OUT = 0.232;
-  const BLOCK_R_IN = 0.166;
-  const BLOCK_R_HOLE = 0.116;
-  const BLOCK_DEPTH = 0.22;
+  const BLOCK_R_OUT = 0.240;
+  const BLOCK_R_IN = 0.168;
+  const BLOCK_R_HOLE = 0.118;
+  const BLOCK_DEPTH = 0.230;
 
   function createUnitBlockMesh() {
     const outerF = [], holeF = [], outerB = [], holeB = [];
@@ -75,10 +75,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Bố cục 32 khối neo theo đúng mặt ngoài từng tầng để cạnh lục giác chạm khít nhau
   function createDomeBlocks(timeOffset, dropSpeedScale) {
     const tiers = [
-      { parity: 0, rOut: 1.075, yOut: 0.208, phi: 4  * Math.PI / 180, baseDelay: 0.15 },
-      { parity: 1, rOut: 1.060, yOut: 0.365, phi: 9  * Math.PI / 180, baseDelay: 1.05 },
-      { parity: 0, rOut: 0.996, yOut: 0.604, phi: 18 * Math.PI / 180, baseDelay: 1.90 },
-      { parity: 1, rOut: 0.946, yOut: 0.752, phi: 24 * Math.PI / 180, baseDelay: 2.75 }
+      { parity: 0, rOut: 0.968, yOut: 0.208, phi: 0  * Math.PI / 180, baseDelay: 0.15 },
+      { parity: 1, rOut: 0.966, yOut: 0.415, phi: 4  * Math.PI / 180, baseDelay: 1.05 },
+      { parity: 0, rOut: 0.932, yOut: 0.621, phi: 10 * Math.PI / 180, baseDelay: 1.90 },
+      { parity: 1, rOut: 0.894, yOut: 0.822, phi: 16 * Math.PI / 180, baseDelay: 2.75 }
     ];
     const blocks = [];
     const cols = 16;
@@ -766,7 +766,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const mainCx = W * 0.5;
     const mainBaseY = H * 0.855;
-    const mainScale = Math.min(W * 0.148, H * 0.265, 122);
+    const mainScale = Math.min(W * 0.158, H * 0.28, 128);
 
     // 1. LỚP XA: Các cụm rạn bóng xanh trầm tạo cảm giác bãi rạn rộng
     farSilhouettes.forEach((f) => {
@@ -852,4 +852,70 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   requestAnimationFrame(renderSim);
+// =========================================================================
+  // 3. TỰ ĐỘNG VẼ ĐƯỜNG CONG ROADMAP ĐI QUA ĐÚNG TÂM 4 CHẤM TRÒN
+  // =========================================================================
+  function alignRoadmapCurve() {
+    const timeline = document.querySelector(".road-timeline");
+    const svg = document.querySelector(".road-svg");
+    if (!timeline || !svg || window.innerWidth <= 920) return;
+
+    const pins = Array.from(timeline.querySelectorAll(".road-stop .road-pin"));
+    if (pins.length < 4) return;
+
+    const tRect = timeline.getBoundingClientRect();
+    const w = tRect.width;
+    const h = tRect.height;
+    if (w <= 0 || h <= 0) return;
+
+    const pts = pins.map((pin) => {
+      const r = pin.getBoundingClientRect();
+      return {
+        x: r.left - tRect.left + r.width / 2,
+        y: r.top - tRect.top + r.height / 2
+      };
+    });
+
+    svg.setAttribute("viewBox", `0 0 ${w.toFixed(1)} ${h.toFixed(1)}`);
+
+    const startX = Math.max(12, pts[0].x - 28);
+    const endX = Math.min(w - 12, pts[3].x + 170);
+
+    let d = `M ${startX.toFixed(1)} ${pts[0].y.toFixed(1)} L ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const midX = (p1.x + p2.x) * 0.5;
+      d += ` C ${midX.toFixed(1)} ${p1.y.toFixed(1)}, ${midX.toFixed(1)} ${p2.y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+    }
+    d += ` C ${(pts[3].x + 70).toFixed(1)} ${pts[3].y.toFixed(1)}, ${(endX - 40).toFixed(1)} ${(pts[3].y + 8).toFixed(1)}, ${endX.toFixed(1)} ${(pts[3].y + 10).toFixed(1)}`;
+
+    svg.querySelectorAll(".road-base, .road-lit, .road-dash").forEach((path) => {
+      path.setAttribute("d", d);
+    });
+
+    const grad = svg.querySelector("#roadProgress");
+    if (grad) {
+      grad.setAttribute("gradientUnits", "userSpaceOnUse");
+      grad.setAttribute("x1", "0");
+      grad.setAttribute("y1", "0");
+      grad.setAttribute("x2", w.toFixed(1));
+      grad.setAttribute("y2", "0");
+
+      const currentIdx = Math.max(0, pins.findIndex((p) => p.closest(".road-stop.is-current")));
+      const pct = Math.min(94, Math.max(8, (pts[currentIdx].x / w) * 100));
+      const stops = grad.querySelectorAll("stop");
+      if (stops.length >= 4) {
+        stops[1].setAttribute("offset", `${pct.toFixed(1)}%`);
+        stops[2].setAttribute("offset", `${Math.min(100, pct + 4.5).toFixed(1)}%`);
+      }
+    }
+  }
+
+  alignRoadmapCurve();
+  window.addEventListener("load", alignRoadmapCurve);
+  window.addEventListener("resize", alignRoadmapCurve);
+  setTimeout(alignRoadmapCurve, 200);
+  const langBtn = document.getElementById("lang-toggle");
+  if (langBtn) langBtn.addEventListener("click", () => setTimeout(alignRoadmapCurve, 50));
 });
