@@ -323,6 +323,7 @@
     </section>
 
     <!-- 6. LỘ TRÌNH DẠNG CON ĐƯỜNG ĐANG ĐI -->
+   <!-- 6. LỘ TRÌNH DẠNG CON ĐƯỜNG ĐANG ĐI -->
     <section id="roadmap" class="section">
       <div class="container">
         <div class="section-head center reveal-up">
@@ -330,26 +331,23 @@
         </div>
 
         <div class="road-timeline reveal-up">
-          <!-- Con đường uốn lượn chạy ngang nối 4 chặng (hiển thị trên máy tính) -->
+          <!-- Con đường uốn lượn chạy ngang nối 4 chặng (sáng tới chặng 3 hiện tại) -->
           <svg class="road-svg" viewBox="0 0 1120 260" preserveAspectRatio="none" aria-hidden="true">
             <defs>
               <linearGradient id="roadProgress" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stop-color="#00b4d8" />
-                <stop offset="44%" stop-color="#48cae4" />
-                <stop offset="48%" stop-color="rgba(72, 202, 228, 0.12)" />
+                <stop offset="68%" stop-color="#48cae4" />
+                <stop offset="73%" stop-color="rgba(72, 202, 228, 0.12)" />
                 <stop offset="100%" stop-color="rgba(72, 202, 228, 0.08)" />
               </linearGradient>
             </defs>
-            <!-- Mặt đường nền -->
             <path class="road-base" d="M 30 165 C 180 230, 290 60, 440 105 C 590 150, 690 225, 835 160 C 950 110, 1020 82, 1090 95" />
-            <!-- Phần đường đã & đang đi phát sáng -->
             <path class="road-lit" d="M 30 165 C 180 230, 290 60, 440 105 C 590 150, 690 225, 835 160 C 950 110, 1020 82, 1090 95" stroke="url(#roadProgress)" />
-            <!-- Vạch kẻ tim đường nét đứt -->
             <path class="road-dash" d="M 30 165 C 180 230, 290 60, 440 105 C 590 150, 690 225, 835 160 C 950 110, 1020 82, 1090 95" />
           </svg>
 
           <div class="road-stops">
-            <!-- Chặng 1 -->
+            <!-- Chặng 1 (Đã hoàn thành) -->
             <div class="road-stop stop-1 is-done">
               <div class="road-pin"></div>
               <div class="stop-body">
@@ -363,11 +361,11 @@
               </div>
             </div>
 
-            <!-- Chặng 2 (Đang thực hiện) -->
-            <div class="road-stop stop-2 is-current">
+            <!-- Chặng 2 (Đã hoàn thành) -->
+            <div class="road-stop stop-2 is-done">
               <div class="road-pin"></div>
               <div class="stop-body">
-                <span class="stop-date" data-i18n="aq_rm2_date">8/26 – Present</span>
+                <span class="stop-date" data-i18n="aq_rm2_date">8/26 – 11/26</span>
                 <h3 class="stop-title" data-i18n="aq_rm2_sub">Geopolymer Integration</h3>
                 <ul class="stop-list">
                   <li data-i18n="aq_rm2_l1">Transition to geopolymer core</li>
@@ -377,11 +375,11 @@
               </div>
             </div>
 
-            <!-- Chặng 3 -->
-            <div class="road-stop stop-3">
+            <!-- Chặng 3 (Đang thực hiện) -->
+            <div class="road-stop stop-3 is-current">
               <div class="road-pin"></div>
               <div class="stop-body">
-                <span class="stop-date" data-i18n="aq_rm3_date">11/26 – 5/27</span>
+                <span class="stop-date" data-i18n="aq_rm3_date">Present – 5/27</span>
                 <h3 class="stop-title" data-i18n="aq_rm3_sub">Field Trials &amp; Retail</h3>
                 <ul class="stop-list">
                   <li data-i18n="aq_rm3_l1">Open-ocean field deployment</li>

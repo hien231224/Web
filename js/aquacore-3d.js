@@ -8,7 +8,6 @@ document.addEventListener("DOMContentLoaded", () => {
     return;
   }
 
-  // Khởi tạo Scene, Camera, Renderer
   const scene = new THREE.Scene();
 
   const camera = new THREE.PerspectiveCamera(
@@ -31,8 +30,8 @@ document.addEventListener("DOMContentLoaded", () => {
   stage.insertBefore(renderer.domElement, stage.firstChild);
   if (fallback) fallback.style.display = "none";
 
-  // Hệ thống ánh sáng studio 3 chiều (chiếu rõ cả mặt trên, mặt bên lẫn đáy rỗng bên trong)
-  scene.add(new THREE.HemisphereLight(0xe4f5fc, 0x203546, 0.92));
+  // Hệ thống ánh sáng studio 3 chiều
+  scene.add(new THREE.HemisphereLight(0xe4f5fc, 0x203546, 0.94));
 
   const keyLight = new THREE.DirectionalLight(0xffffff, 0.92);
   keyLight.position.set(4, 6, 5);
@@ -42,11 +41,16 @@ document.addEventListener("DOMContentLoaded", () => {
   rimLight.position.set(-5, 3, -4);
   scene.add(rimLight);
 
-  const bottomFill = new THREE.DirectionalLight(0xffeedd, 0.42);
+  const bottomFill = new THREE.DirectionalLight(0xffeedd, 0.44);
   bottomFill.position.set(-2, -5, 3);
   scene.add(bottomFill);
 
-  // Xây dựng hình học 1 khối chóp cụt lục giác rỗng (giống hệt bản CAD)
+  // Hình học 1 khối chóp cụt lục giác rỗng (kích thước khớp khít toàn bộ vòm bán cầu)
+  const BLOCK_R_OUT = 0.258;
+  const BLOCK_R_IN = 0.194;
+  const BLOCK_R_HOLE = 0.124;
+  const BLOCK_DEPTH = 0.25;
+
   function createHollowHexFrustumGeometry(rOut, rIn, rHole, depth) {
     const hz = depth * 0.5;
     const oF = [], hF = [], oB = [], hB = [];
@@ -85,15 +89,15 @@ document.addEventListener("DOMContentLoaded", () => {
     return geom;
   }
 
-  const blockGeom = createHollowHexFrustumGeometry(0.216, 0.154, 0.104, 0.215);
+  const blockGeom = createHollowHexFrustumGeometry(BLOCK_R_OUT, BLOCK_R_IN, BLOCK_R_HOLE, BLOCK_DEPTH);
   const blockEdgesGeom = new THREE.EdgesGeometry(blockGeom, 18);
   const edgeMat = new THREE.LineBasicMaterial({
-    color: 0x101c26,
+    color: 0x0e1a24,
     transparent: true,
-    opacity: 0.34
+    opacity: 0.36
   });
 
-  const blockShades = [0x999fa2, 0x8f969a, 0x9fa29c, 0x8a9298];
+  const blockShades = [0x9ea5a8, 0x939a9e, 0xa3a6a0, 0x8e969c];
   const blockMats = blockShades.map(
     (hex) =>
       new THREE.MeshStandardMaterial({
@@ -104,20 +108,21 @@ document.addEventListener("DOMContentLoaded", () => {
       })
   );
 
-  // 1. Nhóm Cả khối rạn (32 khối lục giác xếp thành bán cầu cụt đỉnh mở)
+  // 1. Nhóm Cả khối rạn (32 khối ghép khít thành bán cầu cụt đỉnh mở)
   const domeGroup = new THREE.Group();
   const domeBlockRecords = [];
 
   const tiers = [
-    { parity: 0, r: 0.95, y: 0.19,  phi: 6  * Math.PI / 180 },
-    { parity: 1, r: 0.95, y: 0.375, phi: 16 * Math.PI / 180 },
-    { parity: 0, r: 0.88, y: 0.56,  phi: 28 * Math.PI / 180 },
-    { parity: 1, r: 0.79, y: 0.73,  phi: 40 * Math.PI / 180 }
+    { parity: 0, rOut: 0.980, yOut: 0.222, phi: 4  * Math.PI / 180 },
+    { parity: 1, rOut: 0.952, yOut: 0.434, phi: 11 * Math.PI / 180 },
+    { parity: 0, rOut: 0.897, yOut: 0.641, phi: 19 * Math.PI / 180 },
+    { parity: 1, rOut: 0.811, yOut: 0.837, phi: 28 * Math.PI / 180 }
   ];
 
   const cols = 16;
   const colStep = (Math.PI * 2) / cols;
   const worldUp = new THREE.Vector3(0, 1, 0);
+  const Y_CENTER_OFFSET = 0.50;
 
   tiers.forEach((tier, tIdx) => {
     for (let c = 0; c < cols; c++) {
@@ -130,13 +135,6 @@ document.addEventListener("DOMContentLoaded", () => {
       wrapperObj.add(mesh);
       wrapperObj.add(edges);
 
-      // Đặt tâm khối rạn cân đối quanh gốc tọa độ Y (dịch xuống -0.44)
-      const basePos = new THREE.Vector3(
-        tier.r * Math.cos(theta),
-        tier.y - 0.44,
-        tier.r * Math.sin(theta)
-      );
-
       const fwd = new THREE.Vector3(
         Math.cos(tier.phi) * Math.cos(theta),
         Math.sin(tier.phi),
@@ -146,15 +144,22 @@ document.addEventListener("DOMContentLoaded", () => {
       const right = new THREE.Vector3().crossVectors(worldUp, fwd).normalize();
       const up = new THREE.Vector3().crossVectors(fwd, right).normalize();
 
+      // Đặt mặt ngoài tại đúng (rOut, yOut) rồi lùi tâm khối vào trong theo -fwd * depth/2
+      const outerPos = new THREE.Vector3(
+        tier.rOut * Math.cos(theta),
+        tier.yOut - Y_CENTER_OFFSET,
+        tier.rOut * Math.sin(theta)
+      );
+      const basePos = outerPos.clone().addScaledVector(fwd, -BLOCK_DEPTH * 0.5);
+
       const rotMat = new THREE.Matrix4().makeBasis(right, up, fwd);
       wrapperObj.quaternion.setFromRotationMatrix(rotMat);
       wrapperObj.position.copy(basePos);
 
-      // Hướng tách khối khi bật chế độ Explode View
       const explodeDir = new THREE.Vector3(
-        Math.cos(theta) * 0.42,
-        (tIdx - 1.2) * 0.16,
-        Math.sin(theta) * 0.42
+        Math.cos(theta) * 0.46,
+        (tIdx - 1.2) * 0.18,
+        Math.sin(theta) * 0.46
       );
 
       domeGroup.add(wrapperObj);
@@ -162,17 +167,17 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Đế vòng mờ phía dưới giúp người xem dễ định hướng mặt đáy khi xoay
-  const baseRingGeom = new THREE.RingGeometry(0.86, 1.12, 48);
+  // Đế vòng mờ định hướng mặt đáy
+  const baseRingGeom = new THREE.RingGeometry(0.72, 1.04, 48);
   const baseRingMat = new THREE.MeshBasicMaterial({
     color: 0x00b4d8,
     transparent: true,
-    opacity: 0.14,
+    opacity: 0.15,
     side: THREE.DoubleSide
   });
   const baseRing = new THREE.Mesh(baseRingGeom, baseRingMat);
   baseRing.rotation.x = -Math.PI / 2;
-  baseRing.position.y = -0.45;
+  baseRing.position.y = -Y_CENTER_OFFSET;
   domeGroup.add(baseRing);
 
   scene.add(domeGroup);
@@ -183,18 +188,18 @@ document.addEventListener("DOMContentLoaded", () => {
   const singleEdges = new THREE.LineSegments(blockEdgesGeom, edgeMat);
   singleGroup.add(singleMesh);
   singleGroup.add(singleEdges);
-  singleGroup.scale.set(2.55, 2.55, 2.55);
+  singleGroup.scale.set(2.25, 2.25, 2.25);
   singleGroup.visible = false;
   scene.add(singleGroup);
 
-  // Trạng thái xoay góc nhìn & điều khiển tương tác mượt
-  let viewMode = "dome"; // "dome" | "single"
+  // Điều khiển góc xoay & thu phóng
+  let viewMode = "dome";
   let autoRotate = true;
   let exploded = false;
   let explodeProgress = 0;
 
   let yaw = 0.45, targetYaw = 0.45;
-  let pitch = 0.36, targetPitch = 0.36;
+  let pitch = 0.34, targetPitch = 0.34;
   let dist = 3.55, targetDist = 3.55;
 
   const MIN_DIST = 1.65;
@@ -208,12 +213,11 @@ document.addEventListener("DOMContentLoaded", () => {
       targetDist = 2.65;
     } else {
       targetYaw = 0.45;
-      targetPitch = 0.36;
+      targetPitch = 0.34;
       targetDist = 3.55;
     }
   }
 
-  // Kéo chuột / vuốt 1 ngón để xoay 360°, chụm 2 ngón để thu phóng
   let isDragging = false;
   let prevX = 0, prevY = 0;
   let pinchStartDist = 0;
@@ -281,14 +285,12 @@ document.addEventListener("DOMContentLoaded", () => {
     pinchStartDist = 0;
   });
 
-  // Giữ phím Ctrl + cuộn chuột để thu phóng mà không chặn thao tác lướt trang web
   stage.addEventListener("wheel", (e) => {
     if (!e.ctrlKey) return;
     e.preventDefault();
     targetDist = Math.max(MIN_DIST, Math.min(MAX_DIST, targetDist + e.deltaY * 0.003));
   }, { passive: false });
 
-  // Các nút điều khiển trên thanh công cụ 3D
   const btnDome = document.getElementById("r3d-mode-dome");
   const btnSingle = document.getElementById("r3d-mode-single");
   const btnExplode = document.getElementById("r3d-explode");
@@ -351,7 +353,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Tự động co giãn kích thước khi đổi cỡ cửa sổ
   function onResize() {
     const w = stage.clientWidth;
     const h = Math.max(1, stage.clientHeight);
@@ -361,7 +362,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   window.addEventListener("resize", onResize);
 
-  // Chỉ render khi khung 3D đang nằm trong màn hình để tối ưu hiệu năng
   let isVisible = true;
   const observer = new IntersectionObserver(
     (entries) => {
@@ -386,7 +386,6 @@ document.addEventListener("DOMContentLoaded", () => {
     pitch += (targetPitch - pitch) * 0.10;
     dist += (targetDist - dist) * 0.10;
 
-    // Cập nhật vị trí tách khối mượt
     const targetExplode = exploded ? 1 : 0;
     if (Math.abs(targetExplode - explodeProgress) > 0.001) {
       explodeProgress += (targetExplode - explodeProgress) * 0.10;
@@ -399,7 +398,6 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
 
-    // Đặt camera theo tọa độ cầu quanh tâm (0, 0, 0)
     camera.position.set(
       dist * Math.cos(pitch) * Math.sin(yaw),
       dist * Math.sin(pitch),

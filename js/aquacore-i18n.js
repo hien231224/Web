@@ -58,13 +58,13 @@ if (typeof translations !== "undefined") {
     aq_rm1_l2: '<span class="highlight-date">96.67%</span> coral survival rate',
     aq_rm1_l3: '<span class="highlight-date">33%</span> faster coral attachment',
 
-    aq_rm2_date: "8/26 – Present",
+    aq_rm2_date: "8/26 – 11/26",
     aq_rm2_sub: "Geopolymer Integration",
     aq_rm2_l1: "Transition to geopolymer core",
     aq_rm2_l2: "Closed-loop nutrient recovery system",
     aq_rm2_l3: "Mix formulation optimization",
 
-    aq_rm3_date: "11/26 – 5/27",
+    aq_rm3_date: "Present – 5/27",
     aq_rm3_sub: "Field Trials & Retail",
     aq_rm3_l1: "Open-ocean field deployment",
     aq_rm3_l2: "In-situ coral growth data collection",
@@ -140,13 +140,13 @@ if (typeof translations !== "undefined") {
     aq_rm1_l2: '<span class="highlight-date">96,67%</span> tỷ lệ sống của san hô',
     aq_rm1_l3: 'Tăng <span class="highlight-date">33%</span> tốc độ bám chân',
 
-    aq_rm2_date: "8/26 – Hiện tại",
+    aq_rm2_date: "8/26 – 11/26",
     aq_rm2_sub: "Ứng dụng Geopolymer",
     aq_rm2_l1: "Chuyển đổi sang nền Geopolymer",
     aq_rm2_l2: "Tích hợp hệ thống thu hồi dinh dưỡng khép kín",
     aq_rm2_l3: "Tối ưu công thức phối trộn",
 
-    aq_rm3_date: "11/26 – 5/27",
+    aq_rm3_date: "Hiện tại – 5/27",
     aq_rm3_sub: "Thử nghiệm thực địa & Bán lẻ giá thể",
     aq_rm3_l1: "Thử nghiệm thực tế dưới đại dương",
     aq_rm3_l2: "Thu thập dữ liệu sinh trưởng thực tế",
