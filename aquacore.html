@@ -259,18 +259,47 @@
     </section>
 
     <!-- 5. SẢN PHẨM & DỊCH VỤ (MÔ PHỎNG KHỐI LỤC GIÁC MỌC SAN HÔ & THU HÚT SINH VẬT BIỂN) -->
+    <!-- 5. SẢN PHẨM & DỊCH VỤ (MÔ PHỎNG RƠI GHÉP RẠN + MÔ HÌNH 3D XOAY 360°) -->
     <section id="solutions" class="section section-alt">
       <div class="container">
         <div class="section-head center reveal-up">
           <h2 class="section-title" data-i18n="aq_sol_title">Products &amp; Services</h2>
         </div>
 
-        <!-- Khung mô phỏng cấu trúc giá thể lục giác phát triển thành rạn san hô -->
+        <!-- 5A. Mô phỏng khối lục giác rơi xuống ghép thành rạn -> mọc san hô -> cá về -->
         <div class="reef-sim-wrapper reveal-up" id="reef-sim-wrapper">
           <canvas id="reef-growth-canvas"></canvas>
           <div class="sim-controls">
-            <span id="sim-status-label" class="sim-status-label" data-i18n="aq_sim_stage_0">Geopolymer Bio-Module</span>
+            <span id="sim-status-label" class="sim-status-label" data-i18n="aq_sim_stage_drop">Deploying Modular Hex-Blocks</span>
             <button id="sim-replay-btn" class="sim-replay-btn" type="button" data-i18n="aq_sim_replay">↺ Replay</button>
+          </div>
+        </div>
+
+        <!-- 5B. Khung xem khối rạn 3D tương tác (không có san hô/cá, xoay mọi góc độ) -->
+        <div class="reef-3d-card reveal-up" id="reef-3d-wrapper">
+          <div class="reef-3d-header">
+            <div>
+              <span class="pill" data-i18n="aq_3d_eyebrow">INTERACTIVE 3D STRUCTURE</span>
+              <h3 class="card-title reef-3d-title" data-i18n="aq_3d_title">Explore the Modular Reef Geometry</h3>
+            </div>
+            <span class="reef-3d-hint" data-i18n="aq_3d_hint">Drag to rotate 360° • Use +/− or pinch to zoom</span>
+          </div>
+
+          <div class="reef-3d-stage" id="reef-3d-stage">
+            <div class="reef-3d-loading" id="reef-3d-fallback">Loading 3D structure...</div>
+            <div class="reef-3d-toolbar">
+              <div class="reef-3d-btn-group">
+                <button type="button" class="r3d-btn active" id="r3d-mode-dome" data-i18n="aq_3d_mode_dome">Full Reef Dome</button>
+                <button type="button" class="r3d-btn" id="r3d-mode-single" data-i18n="aq_3d_mode_single">Single Hex Block</button>
+                <button type="button" class="r3d-btn" id="r3d-explode" data-i18n="aq_3d_explode">Explode View</button>
+              </div>
+              <div class="reef-3d-btn-group">
+                <button type="button" class="r3d-btn r3d-icon-btn" id="r3d-zoom-in" aria-label="Zoom in">+</button>
+                <button type="button" class="r3d-btn r3d-icon-btn" id="r3d-zoom-out" aria-label="Zoom out">−</button>
+                <button type="button" class="r3d-btn active" id="r3d-autorotate" data-i18n="aq_3d_autorotate">Auto Rotate</button>
+                <button type="button" class="r3d-btn" id="r3d-reset" data-i18n="aq_3d_reset">↺ Reset</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -279,7 +308,7 @@
             <span class="pill" data-i18n="aq_s1_tag">PRODUCT</span>
             <h3 class="card-title" data-i18n="aq_s1_title">Circular Bio-Substrates</h3>
             <p class="body-text" data-i18n="aq_s1_desc">
-              Customizable geopolymer and MICP-coated modules—from coral nursery plugs to multi-chamber hexagonal reef domes designed for marine protected areas, research institutes, and reef tanks.
+              Customizable geopolymer and MICP-coated modules—from coral nursery plugs to modular hollow hexagonal reef domes designed for marine protected areas, research institutes, and reef tanks.
             </p>
           </div>
           <div class="aq-card">
@@ -405,5 +434,13 @@
   <script src="js/main.js"></script>
   <script src="js/reef-hero.js"></script>
   <script src="js/aquacore-sim.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/aquacore-i18n.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/reef-hero.js"></script>
+  <script src="js/aquacore-sim.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="js/aquacore-3d.js"></script>
+</body>
 </body>
 </html>

@@ -29,7 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // =========================================================================
-  // 2. MÔ PHỎNG BÃI RẠN GEOPOLYMER LỤC GIÁC -> MỌC SAN HÔ -> SINH VẬT BIỂN TỤ VỀ
+  // 2. MÔ PHỎNG KHỐI LỤC GIÁC RƠI GHÉP BÁN CẦU -> SAN HÔ MỌC -> SINH VẬT TỤ VỀ
   // =========================================================================
   const wrapper = document.getElementById("reef-sim-wrapper");
   const canvas = document.getElementById("reef-growth-canvas");
@@ -42,69 +42,171 @@ document.addEventListener("DOMContentLoaded", () => {
   let simStart = null;
   let simActive = false;
 
-  // Tọa độ các cụm san hô bám trực tiếp trên gờ/đáy khoang của khối rạn chính
-  const mainCoralSpecs = [
-    // Viền trên của 2 ô vai trái/phải và nắp đỉnh giữa
-    { type: "acropora",    rx: -0.66, ry: -0.80, delay: 0.65, cA: "#3c6e8f", cB: "#72b6d4", tip: "#e0fbfc", sz: 0.88 },
-    { type: "euphyllia",   rx:  0.00, ry: -0.82, delay: 0.90, cA: "#165c54", cB: "#2ec4b6", tip: "#d9ed92", sz: 0.92 },
-    { type: "acropora",    rx:  0.66, ry: -0.80, delay: 1.15, cA: "#9e4736", cB: "#e07a5f", tip: "#ffd6a5", sz: 0.88 },
-    // Viền trên của ô trung tâm mặt trước
-    { type: "euphyllia",   rx: -0.18, ry: -0.45, delay: 1.45, cA: "#1c6b58", cB: "#43aa8b", tip: "#c7f9cc", sz: 0.66 },
-    { type: "goniopora",   rx:  0.20, ry: -0.45, delay: 1.65, cA: "#5a4396", cB: "#b197fc", tip: "#72efdd", sz: 0.66 },
-    // Viền trên của 2 ô dưới trái/phải
-    { type: "sarcophyton", rx: -1.00, ry: -0.06, delay: 1.85, cA: "#6e4e37", cB: "#ba8b62", tip: "#fff4d9", sz: 0.78 },
-    { type: "goniopora",   rx:  1.00, ry: -0.06, delay: 2.00, cA: "#8a4f7d", cB: "#f29cb8", tip: "#ff4d6d", sz: 0.76 },
-    // Gờ đáy bên trong 2 khoang dưới trái/phải
-    { type: "sarcophyton", rx: -0.92, ry:  0.56, delay: 2.25, cA: "#7a543c", cB: "#c89b6e", tip: "#fff3d6", sz: 0.68 },
-    { type: "acropora",    rx:  0.92, ry:  0.56, delay: 2.40, cA: "#2d6a4f", cB: "#52b788", tip: "#d8f3dc", sz: 0.68 }
+  // Thông số hình học của 1 khối chóp cụt lục giác rỗng (giống CAD)
+  const BLOCK_R_OUT = 0.216;
+  const BLOCK_R_IN = 0.154;
+  const BLOCK_R_HOLE = 0.104;
+  const BLOCK_DEPTH = 0.215;
+
+  // Tạo đỉnh cục bộ của 1 khối chóp cụt lục giác phẳng đỉnh (flat-top)
+  function createUnitBlockMesh() {
+    const outerF = [], holeF = [], outerB = [], holeB = [];
+    const hz = BLOCK_DEPTH * 0.5;
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI / 3) * i;
+      const c = Math.cos(a), s = Math.sin(a);
+      outerF.push([BLOCK_R_OUT * c, BLOCK_R_OUT * s, hz]);
+      holeF.push([BLOCK_R_HOLE * c, BLOCK_R_HOLE * s, hz]);
+      outerB.push([BLOCK_R_IN * c, BLOCK_R_IN * s, -hz]);
+      holeB.push([BLOCK_R_HOLE * c, BLOCK_R_HOLE * s, -hz]);
+    }
+    const quads = [];
+    for (let i = 0; i < 6; i++) {
+      const n = (i + 1) % 6;
+      // Mặt trước (viền ngoài lớn)
+      quads.push({ pts: [holeF[i], outerF[i], outerF[n], holeF[n]], role: "front" });
+      // Mặt sau (viền trong nhỏ)
+      quads.push({ pts: [holeB[i], holeB[n], outerB[n], outerB[i]], role: "back" });
+      // Thành vát ngoài
+      quads.push({ pts: [outerF[i], outerB[i], outerB[n], outerF[n]], role: "side" });
+      // Thành trong lỗ rỗng
+      quads.push({ pts: [holeF[i], holeF[n], holeB[n], holeB[i]], role: "hole" });
+    }
+    return quads;
+  }
+
+  const UNIT_QUADS = createUnitBlockMesh();
+
+  // Tạo bố cục 32 khối (16 cột × 4 tầng so le) thành bán cầu cụt đỉnh mở
+  function createDomeBlocks(timeOffset, dropSpeedScale) {
+    const tiers = [
+      { parity: 0, r: 0.95, y: 0.19,  phi: 6  * Math.PI / 180, baseDelay: 0.15 },
+      { parity: 1, r: 0.95, y: 0.375, phi: 16 * Math.PI / 180, baseDelay: 1.05 },
+      { parity: 0, r: 0.88, y: 0.56,  phi: 28 * Math.PI / 180, baseDelay: 1.90 },
+      { parity: 1, r: 0.79, y: 0.73,  phi: 40 * Math.PI / 180, baseDelay: 2.75 }
+    ];
+    const blocks = [];
+    const cols = 16;
+    const step = (Math.PI * 2) / cols;
+
+    tiers.forEach((tier, tierIdx) => {
+      let idxInTier = 0;
+      for (let c = 0; c < cols; c++) {
+        if (c % 2 !== tier.parity) continue;
+        // Xoay nhẹ góc để mặt chính diện đẹp như ảnh mẫu
+        const theta = (c + 0.5) * step;
+        const fx = Math.cos(tier.phi) * Math.cos(theta);
+        const fy = Math.sin(tier.phi);
+        const fz = Math.cos(tier.phi) * Math.sin(theta);
+
+        // Hệ trục trực chuẩn giữ cạnh trên/dưới lục giác luôn nằm ngang
+        // right = normalize(worldUp × forward) = (fz_flat, 0, -fx_flat)
+        const rx = Math.sin(theta);
+        const ry = 0;
+        const rz = -Math.cos(theta);
+
+        // up = forward × right
+        const ux = fy * rz - fz * ry;
+        const uy = fz * rx - fx * rz;
+        const uz = fx * ry - fy * rx;
+
+        // Xáo nhẹ thứ tự rơi trong cùng 1 tầng cho tự nhiên
+        const orderJitter = ((idxInTier * 5 + tierIdx * 3) % 8) * 0.085;
+        const dropStart = timeOffset + (tier.baseDelay + orderJitter) * dropSpeedScale;
+        const dropDur = 1.05 * dropSpeedScale;
+
+        blocks.push({
+          tier: tierIdx,
+          col: c,
+          theta,
+          x: tier.r * Math.cos(theta),
+          y: tier.y,
+          z: tier.r * Math.sin(theta),
+          right: [rx, ry, rz],
+          up: [ux, uy, uz],
+          fwd: [fx, fy, fz],
+          dropStart,
+          dropDur,
+          wobblePhase: c * 1.7 + tierIdx * 2.3,
+          tintOffset: ((c * 13 + tierIdx * 7) % 15) - 7,
+          landedDust: false
+        });
+        idxInTier++;
+      }
+    });
+    return blocks;
+  }
+
+  let mainBlocks = [];
+  let leftBlocks = [];
+  let rightBlocks = [];
+
+  // Danh sách san hô gắn trực tiếp lên các khối cụ thể của vòm rạn (bảo đảm không bao giờ trôi ngoài rạn)
+  const mainCoralBindings = [
+    // Tầng đỉnh (tier 3) các khối mặt trước & hai bên
+    { tier: 3, col: 5,  type: "acropora",    delay: 4.55, cA: "#3c6e8f", cB: "#72b6d4", tip: "#e0fbfc", sz: 0.90 },
+    { tier: 3, col: 3,  type: "euphyllia",   delay: 4.80, cA: "#165c54", cB: "#2ec4b6", tip: "#d9ed92", sz: 0.94 },
+    { tier: 3, col: 1,  type: "acropora",    delay: 5.05, cA: "#9e4736", cB: "#e07a5f", tip: "#ffd6a5", sz: 0.88 },
+    { tier: 3, col: 7,  type: "goniopora",   delay: 5.20, cA: "#8a4f7d", cB: "#f29cb8", tip: "#ff4d6d", sz: 0.80 },
+    { tier: 3, col: 11, type: "acropora",    delay: 5.35, cA: "#2d6a4f", cB: "#52b788", tip: "#d8f3dc", sz: 0.74 },
+    { tier: 3, col: 13, type: "euphyllia",   delay: 5.45, cA: "#1c6b58", cB: "#43aa8b", tip: "#c7f9cc", sz: 0.72 },
+    // Tầng 2 mặt trước
+    { tier: 2, col: 6,  type: "sarcophyton", delay: 5.60, cA: "#6e4e37", cB: "#ba8b62", tip: "#fff4d9", sz: 0.78 },
+    { tier: 2, col: 4,  type: "goniopora",   delay: 5.80, cA: "#5a4396", cB: "#b197fc", tip: "#72efdd", sz: 0.74 },
+    { tier: 2, col: 2,  type: "sarcophyton", delay: 5.95, cA: "#7a543c", cB: "#c89b6e", tip: "#fff3d6", sz: 0.74 },
+    // Tầng 1 gần đáy
+    { tier: 1, col: 5,  type: "euphyllia",   delay: 6.15, cA: "#1c6b58", cB: "#43aa8b", tip: "#c7f9cc", sz: 0.64 },
+    { tier: 1, col: 1,  type: "acropora",    delay: 6.30, cA: "#2d6a4f", cB: "#52b788", tip: "#d8f3dc", sz: 0.66 }
   ];
 
-  // San hô cho các cụm rạn nhỏ hơn ở hai bên (trung cảnh)
-  const sideCoralSpecs = [
-    { type: "acropora",    rx: -0.66, ry: -0.80, delay: 1.3, cA: "#2f5d78", cB: "#5695b3", tip: "#bde8f5", sz: 0.85 },
-    { type: "euphyllia",   rx:  0.00, ry: -0.82, delay: 1.6, cA: "#134d47", cB: "#25968b", tip: "#b5d982", sz: 0.85 },
-    { type: "acropora",    rx:  0.66, ry: -0.80, delay: 1.9, cA: "#7d3d32", cB: "#b56551", tip: "#e3bc94", sz: 0.82 },
-    { type: "sarcophyton", rx: -0.98, ry: -0.06, delay: 2.2, cA: "#574030", cB: "#917053", tip: "#d9ccb5", sz: 0.74 },
-    { type: "goniopora",   rx:  0.98, ry: -0.06, delay: 2.4, cA: "#694163", cB: "#b57a92", tip: "#d95b74", sz: 0.72 }
+  const sideCoralBindings = [
+    { tier: 3, col: 5, type: "acropora",    delay: 5.1, cA: "#2f5d78", cB: "#5695b3", tip: "#bde8f5", sz: 0.86 },
+    { tier: 3, col: 3, type: "euphyllia",   delay: 5.4, cA: "#134d47", cB: "#25968b", tip: "#b5d982", sz: 0.86 },
+    { tier: 3, col: 1, type: "acropora",    delay: 5.7, cA: "#7d3d32", cB: "#b56551", tip: "#e3bc94", sz: 0.82 },
+    { tier: 2, col: 6, type: "sarcophyton", delay: 6.0, cA: "#574030", cB: "#917053", tip: "#d9ccb5", sz: 0.74 },
+    { tier: 2, col: 2, type: "goniopora",   delay: 6.2, cA: "#694163", cB: "#b57a92", tip: "#d95b74", sz: 0.72 }
   ];
 
   // Các cụm rạn ở xa (chỉ vẽ bóng tối mờ tạo chiều sâu bãi rạn)
   const farSilhouettes = [
-    { xRatio: 0.06, yRatio: 0.73, rRatio: 0.30, alpha: 0.42 },
-    { xRatio: 0.25, yRatio: 0.71, rRatio: 0.26, alpha: 0.34 },
-    { xRatio: 0.37, yRatio: 0.74, rRatio: 0.22, alpha: 0.28 },
-    { xRatio: 0.64, yRatio: 0.74, rRatio: 0.24, alpha: 0.30 },
-    { xRatio: 0.76, yRatio: 0.71, rRatio: 0.28, alpha: 0.36 },
-    { xRatio: 0.94, yRatio: 0.73, rRatio: 0.31, alpha: 0.42 }
+    { xRatio: 0.06, yRatio: 0.73, rRatio: 0.30, alpha: 0.40 },
+    { xRatio: 0.25, yRatio: 0.71, rRatio: 0.25, alpha: 0.32 },
+    { xRatio: 0.37, yRatio: 0.74, rRatio: 0.22, alpha: 0.26 },
+    { xRatio: 0.64, yRatio: 0.74, rRatio: 0.23, alpha: 0.28 },
+    { xRatio: 0.76, yRatio: 0.71, rRatio: 0.27, alpha: 0.34 },
+    { xRatio: 0.94, yRatio: 0.73, rRatio: 0.30, alpha: 0.40 }
   ];
 
   let visitors = [];
   let bubbles = [];
+  let sandPuffs = [];
 
-  function resetVisitors() {
+  function resetSimulationState() {
+    mainBlocks = createDomeBlocks(0.0, 1.0);
+    leftBlocks = createDomeBlocks(0.35, 0.95);
+    rightBlocks = createDomeBlocks(0.55, 0.95);
+    sandPuffs = [];
+
     const sc = Math.min(1.05, Math.max(0.65, W / 1000));
-    bubbles = Array.from({ length: 26 }, () => ({
+    bubbles = Array.from({ length: 28 }, () => ({
       x: Math.random() * W,
       y: Math.random() * H,
       r: 1 + Math.random() * 2.2,
-      vy: 0.24 + Math.random() * 0.45,
+      vy: 0.26 + Math.random() * 0.48,
       alpha: 0.14 + Math.random() * 0.22
     }));
 
+    // Sinh vật biển chỉ bắt đầu tụ về sau khi san hô đã mọc (~7.8s trở đi)
     visitors = [
-      // Rùa biển bơi qua phía trên bãi rạn
-      { kind: "turtle", x: -90, y: H * 0.22, vx: 0.75, vy: 0.04, scale: 0.94 * sc, spawnAt: 4.9, phase: 0.2 },
-      // Cá đuôi gai xanh & vàng bơi quanh rạn chính
-      { kind: "bluetang",   x: W + 60, y: H * 0.44, vx: -1.1, vy: 0, scale: 0.88 * sc, spawnAt: 4.4, phase: 1.0, homeRatio: 0.50, orbitRx: 195 * sc, orbitRy: 56 * sc, orbitSpd: 0.55 },
-      { kind: "yellowtang", x: -60,    y: H * 0.54, vx:  1.0, vy: 0, scale: 0.84 * sc, spawnAt: 4.7, phase: 3.1, homeRatio: 0.50, orbitRx: 175 * sc, orbitRy: 48 * sc, orbitSpd: -0.5 },
-      // Đôi cá hề tụ lại sát san hô rạn chính
-      { kind: "clownfish",  x: -50,    y: H * 0.42, vx:  0.9, vy: 0, scale: 0.76 * sc, spawnAt: 4.3, phase: 0.5, homeRatio: 0.50, orbitRx: 92 * sc,  orbitRy: 26 * sc, orbitSpd: 0.8 },
-      { kind: "clownfish",  x: W + 50, y: H * 0.38, vx: -0.9, vy: 0, scale: 0.70 * sc, spawnAt: 4.8, phase: 2.2, homeRatio: 0.50, orbitRx: 108 * sc, orbitRy: 30 * sc, orbitSpd: -0.72 },
-      // Đàn cá nhỏ phân bổ quanh cả rạn chính lẫn 2 cụm rạn phụ hai bên
+      { kind: "turtle", x: -90, y: H * 0.20, vx: 0.78, vy: 0.04, scale: 0.94 * sc, spawnAt: 8.2, phase: 0.2 },
+      { kind: "bluetang",   x: W + 60, y: H * 0.44, vx: -1.1, vy: 0, scale: 0.88 * sc, spawnAt: 7.9, phase: 1.0, homeRatio: 0.50, orbitRx: 195 * sc, orbitRy: 56 * sc, orbitSpd: 0.55 },
+      { kind: "yellowtang", x: -60,    y: H * 0.54, vx:  1.0, vy: 0, scale: 0.84 * sc, spawnAt: 8.1, phase: 3.1, homeRatio: 0.50, orbitRx: 175 * sc, orbitRy: 48 * sc, orbitSpd: -0.50 },
+      { kind: "clownfish",  x: -50,    y: H * 0.42, vx:  0.9, vy: 0, scale: 0.76 * sc, spawnAt: 7.7, phase: 0.5, homeRatio: 0.50, orbitRx: 94 * sc,  orbitRy: 26 * sc, orbitSpd: 0.80 },
+      { kind: "clownfish",  x: W + 50, y: H * 0.38, vx: -0.9, vy: 0, scale: 0.70 * sc, spawnAt: 8.3, phase: 2.2, homeRatio: 0.50, orbitRx: 112 * sc, orbitRy: 30 * sc, orbitSpd: -0.72 },
       ...Array.from({ length: 12 }, (_, i) => {
-        const group = i % 3; // 0: giữa, 1: trái, 2: phải
+        const group = i % 3;
         const homeRatio = group === 0 ? 0.50 : group === 1 ? 0.16 : 0.84;
-        const distScale = group === 0 ? 1 : 0.75;
+        const distScale = group === 0 ? 1 : 0.74;
         return {
           kind: "chromis",
           x: (i % 2 === 0 ? -40 : W + 40) + (Math.random() - 0.5) * 40,
@@ -112,16 +214,15 @@ document.addEventListener("DOMContentLoaded", () => {
           vx: (i % 2 === 0 ? 1 : -1) * 1.2,
           vy: 0,
           scale: (0.58 + Math.random() * 0.16) * sc * distScale,
-          spawnAt: 4.1 + i * 0.18,
+          spawnAt: 7.6 + i * 0.18,
           phase: i * 0.95,
           homeRatio,
-          orbitRx: (110 + (i % 3) * 35) * sc * distScale,
+          orbitRx: (115 + (i % 3) * 35) * sc * distScale,
           orbitRy: (30 + (i % 2) * 20) * sc * distScale,
           orbitSpd: (i % 2 === 0 ? 1 : -1) * (0.62 + (i % 3) * 0.12)
         };
       }),
-      // Cua rạn bò dưới chân rạn chính
-      { kind: "crab", x: -40, y: H * 0.88, vx: 0.5, vy: 0, scale: 0.82 * sc, spawnAt: 5.2, phase: 0 }
+      { kind: "crab", x: -40, y: H * 0.88, vx: 0.5, vy: 0, scale: 0.82 * sc, spawnAt: 8.6, phase: 0 }
     ];
   }
 
@@ -133,41 +234,94 @@ document.addEventListener("DOMContentLoaded", () => {
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    resetVisitors();
+    resetSimulationState();
   }
   resize();
   window.addEventListener("resize", resize);
 
-  // Vẽ bóng tối mờ cho các cụm rạn nhân tạo đặt ở phía xa
+  // Chiếu điểm 3D (hệ tọa độ rạn với đáy y=0) sang màn hình 2D
+  // Góc nhìn từ trên nhẹ xuống (pitch = 16°) để thấy cả vòng vòm & đỉnh mở
+  const CAM_PITCH = 16 * Math.PI / 180;
+  const COS_P = Math.cos(CAM_PITCH);
+  const SIN_P = Math.sin(CAM_PITCH);
+  const CAM_DIST = 5.4;
+
+  function toViewSpace(wx, wy, wz) {
+    // Dịch tâm nhìn lên y = 0.42 rồi xoay pitch quanh trục X
+    const yc = wy - 0.42;
+    const vx = wx;
+    const vy = yc * COS_P - wz * SIN_P;
+    const vz = yc * SIN_P + wz * COS_P;
+    return [vx, vy, vz];
+  }
+
+  function projectViewPoint(v, screenCx, screenBaseY, scalePx) {
+    const persp = CAM_DIST / (CAM_DIST - v[2]);
+    return [
+      screenCx + v[0] * scalePx * persp,
+      screenBaseY - (v[1] + 0.42) * scalePx * persp,
+      v[2],
+      persp
+    ];
+  }
+
+  // Hướng ánh sáng mặt trời dưới nước (từ trên-trái-trước)
+  const LIGHT_DIR = (() => {
+    const lx = -0.35, ly = 0.82, lz = 0.45;
+    const len = Math.hypot(lx, ly, lz);
+    return [lx / len, ly / len, lz / len];
+  })();
+
+  // Tạo làn bụi cát & bọt khí nhỏ khi khối đáy chạm nền cát
+  function spawnSandDust(sx, sy, scalePx) {
+    for (let i = 0; i < 4; i++) {
+      sandPuffs.push({
+        x: sx + (Math.random() - 0.5) * 14,
+        y: sy + (Math.random() - 0.5) * 4,
+        vx: (Math.random() - 0.5) * 0.7,
+        vy: -0.15 - Math.random() * 0.25,
+        r: (4 + Math.random() * 6) * (scalePx / 120),
+        alpha: 0.32
+      });
+    }
+    bubbles.push({
+      x: sx + (Math.random() - 0.5) * 8,
+      y: sy - 4,
+      r: 1.6 + Math.random() * 1.8,
+      vy: 0.55 + Math.random() * 0.35,
+      alpha: 0.34
+    });
+  }
+
+  // Vẽ cụm rạn bóng tối mờ ở phía xa (hình khối bán cầu cụt đỉnh mở)
   function drawSilhouetteDome(cx, cy, R, alpha, elapsed) {
+    const appear = Math.min(1, Math.max(0, (elapsed - 1.2) / 2.2));
+    if (appear <= 0.01) return;
     ctx.save();
-    ctx.globalAlpha = alpha;
+    ctx.globalAlpha = alpha * appear;
     ctx.fillStyle = "#020c14";
 
-    // Bóng dáng tổng thể khối vòm lục giác
     ctx.beginPath();
-    ctx.moveTo(cx - R * 1.38, cy + R * 0.72);
-    ctx.lineTo(cx - R * 1.22, cy - R * 0.12);
-    ctx.lineTo(cx - R * 0.90, cy - R * 0.86);
-    ctx.lineTo(cx + R * 0.90, cy - R * 0.86);
-    ctx.lineTo(cx + R * 1.22, cy - R * 0.12);
-    ctx.lineTo(cx + R * 1.38, cy + R * 0.72);
+    ctx.moveTo(cx - R * 1.12, cy + R * 0.10);
+    ctx.quadraticCurveTo(cx - R * 1.08, cy - R * 0.55, cx - R * 0.78, cy - R * 0.88);
+    ctx.lineTo(cx + R * 0.78, cy - R * 0.88);
+    ctx.quadraticCurveTo(cx + R * 1.08, cy - R * 0.55, cx + R * 1.12, cy + R * 0.10);
     ctx.closePath();
     ctx.fill();
 
-    // Một vài bóng nhánh san hô mảnh mọc nhẹ trên đỉnh bóng rạn xa
-    const g = Math.min(1, Math.max(0, (elapsed - 1.5) / 3.5));
+    // Một vài bóng nhánh san hô mảnh mọc nhẹ khi san hô bắt đầu phát triển
+    const g = Math.min(1, Math.max(0, (elapsed - 5.2) / 3.0));
     if (g > 0.05) {
       ctx.strokeStyle = "#020c14";
-      ctx.lineWidth = Math.max(2, R * 0.09);
+      ctx.lineWidth = Math.max(1.8, R * 0.08);
       ctx.lineCap = "round";
       [
-        [-0.55, -0.84, -0.78, -1.28],
-        [-0.55, -0.84, -0.42, -1.32],
-        [ 0.05, -0.84,  0.00, -1.36],
-        [ 0.05, -0.84,  0.22, -1.24],
-        [ 0.62, -0.84,  0.54, -1.26],
-        [ 0.62, -0.84,  0.84, -1.18]
+        [-0.50, -0.86, -0.70, -1.26],
+        [-0.50, -0.86, -0.36, -1.30],
+        [ 0.04, -0.86,  0.00, -1.34],
+        [ 0.04, -0.86,  0.22, -1.22],
+        [ 0.56, -0.86,  0.48, -1.24],
+        [ 0.56, -0.86,  0.76, -1.16]
       ].forEach(([x0, y0, x1, y1]) => {
         ctx.beginPath();
         ctx.moveTo(cx + x0 * R, cy + y0 * R);
@@ -175,167 +329,181 @@ document.addEventListener("DOMContentLoaded", () => {
         ctx.stroke();
       });
     }
-
-    // Lỗ khoang mờ giữa bóng rạn để nhận diện đúng cụm rạn nhân tạo
-    ctx.fillStyle = "rgba(11, 52, 78, 0.35)";
-    ctx.beginPath();
-    ctx.arc(cx, cy - R * 0.08, R * 0.32, 0, Math.PI * 2);
-    ctx.fill();
-
     ctx.restore();
   }
 
-  // Vẽ 1 ô lục giác geopolymer rỗng
-  function drawHexCell(cx, cy, rx, ry, depthX, depthY, wallRatio, lightTint) {
-    const outer = [];
-    const inner = [];
-    for (let i = 0; i < 6; i++) {
-      const a = (Math.PI / 3) * i;
-      outer.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]);
-      inner.push([cx + Math.cos(a) * rx * wallRatio, cy + Math.sin(a) * ry * wallRatio]);
-    }
-    const backInner = inner.map(([x, y]) => [x + depthX, y + depthY]);
+  // Vẽ 1 cụm rạn 3D gồm 32 khối lục giác rơi xuống xếp thành bán cầu + san hô mọc bám trên khối
+  function drawDomeAndCorals(blocks, coralBindings, screenCx, screenBaseY, scalePx, elapsed, t, depthTint, coralOpacity) {
+    // Bóng đổ trên cát lớn dần theo số lượng khối đã rơi gần tới đáy
+    let shadowStrength = 0;
+    blocks.forEach((b) => {
+      const p = Math.min(1, Math.max(0, (elapsed - b.dropStart) / b.dropDur));
+      shadowStrength += p;
+    });
+    shadowStrength = Math.min(1, shadowStrength / (blocks.length * 0.45));
 
-    const clamp = (v) => Math.max(12, Math.min(235, Math.round(v)));
-
-    // Khối thành ngoài
-    ctx.fillStyle = `rgb(${clamp(92 + lightTint)}, ${clamp(98 + lightTint)}, ${clamp(102 + lightTint)})`;
-    ctx.beginPath();
-    outer.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x + depthX * 0.65, y + depthY * 0.65) : ctx.lineTo(x + depthX * 0.65, y + depthY * 0.65)));
-    ctx.closePath();
-    ctx.fill();
-
-    // Khoang rỗng bên trong
-    ctx.fillStyle = "rgba(3, 14, 24, 0.84)";
-    ctx.beginPath();
-    backInner.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
-    ctx.closePath();
-    ctx.fill();
-
-    // 6 vách trong có vân lớp & lỗ tròn thông thủy
-    for (let i = 0; i < 6; i++) {
-      const n = (i + 1) % 6;
-      const p1 = inner[i], p2 = inner[n], b2 = backInner[n], b1 = backInner[i];
-      const base = i < 3 ? 68 : 96;
-      ctx.fillStyle = `rgb(${clamp(base + lightTint)}, ${clamp(base + 3 + lightTint)}, ${clamp(base + 1 + lightTint)})`;
+    if (shadowStrength > 0.02) {
+      ctx.fillStyle = `rgba(2, 8, 14, ${(0.48 * shadowStrength).toFixed(3)})`;
       ctx.beginPath();
-      ctx.moveTo(p1[0], p1[1]);
-      ctx.lineTo(p2[0], p2[1]);
-      ctx.lineTo(b2[0], b2[1]);
-      ctx.lineTo(b1[0], b1[1]);
-      ctx.closePath();
+      ctx.ellipse(screenCx, screenBaseY + scalePx * 0.04, scalePx * 1.15, scalePx * 0.22, 0, 0, Math.PI * 2);
       ctx.fill();
+    }
 
-      ctx.strokeStyle = "rgba(16, 24, 30, 0.25)";
-      ctx.lineWidth = 0.9;
-      for (let t = 0.3; t <= 0.7; t += 0.4) {
-        const lx1 = p1[0] + (b1[0] - p1[0]) * t;
-        const ly1 = p1[1] + (b1[1] - p1[1]) * t;
-        const lx2 = p2[0] + (b2[0] - p2[0]) * t;
-        const ly2 = p2[1] + (b2[1] - p2[1]) * t;
-        ctx.beginPath();
-        ctx.moveTo(lx1, ly1);
-        ctx.lineTo(lx2, ly2);
-        ctx.stroke();
+    // Gom tất cả các mặt nhìn thấy của 32 khối + các cụm san hô vào 1 danh sách để sắp xếp độ sâu Z
+    const renderList = [];
+
+    blocks.forEach((b) => {
+      const rawP = (elapsed - b.dropStart) / b.dropDur;
+      if (rawP <= 0) return;
+
+      const p = Math.min(1, rawP);
+      // Ease-out mượt khi chìm xuống nước
+      const ease = 1 - Math.pow(1 - p, 3);
+      const remain = 1 - ease;
+
+      // Vị trí rơi từ mặt nước xuống đúng vị trí chốt trên bán cầu
+      const curY = b.y + remain * 2.95;
+      const curX = b.x + Math.sin(elapsed * 2.6 + b.wobblePhase) * 0.06 * remain;
+      const curZ = b.z + Math.cos(elapsed * 2.2 + b.wobblePhase) * 0.06 * remain;
+
+      // Khi khối tầng đáy vừa chạm cát -> tạo 1 lần bụi cát + bọt khí
+      if (b.tier === 0 && p >= 0.96 && !b.landedDust) {
+        b.landedDust = true;
+        const vLand = toViewSpace(b.x, 0.03, b.z);
+        const sLand = projectViewPoint(vLand, screenCx, screenBaseY, scalePx);
+        spawnSandDust(sLand[0], sLand[1], scalePx);
       }
 
-      const hx = (p1[0] + p2[0] + b1[0] + b2[0]) * 0.25;
-      const hy = (p1[1] + p2[1] + b1[1] + b2[1]) * 0.25;
-      const hr = Math.min(rx, ry) * 0.085;
-      ctx.fillStyle = "rgba(4, 16, 26, 0.82)";
-      ctx.beginPath();
-      ctx.arc(hx, hy, hr, 0, Math.PI * 2);
-      ctx.fill();
-    }
+      // Dao động nghiêng nhẹ lúc đang rơi trong nước, tự cân bằng về 0 khi khớp vào khối
+      const wobbleAng = Math.sin(elapsed * 3.1 + b.wobblePhase) * 0.42 * remain;
+      const cw = Math.cos(wobbleAng), sw = Math.sin(wobbleAng);
 
-    // Mặt viền trước dày
-    const rimGrad = ctx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
-    rimGrad.addColorStop(0, `rgb(${clamp(178 + lightTint)}, ${clamp(182 + lightTint)}, ${clamp(176 + lightTint)})`);
-    rimGrad.addColorStop(0.55, `rgb(${clamp(140 + lightTint)}, ${clamp(145 + lightTint)}, ${clamp(142 + lightTint)})`);
-    rimGrad.addColorStop(1, `rgb(${clamp(98 + lightTint)}, ${clamp(104 + lightTint)}, ${clamp(104 + lightTint)})`);
+      // Xoay nhẹ trục local quanh fwd khi rơi
+      const rVec = [
+        b.right[0] * cw + b.up[0] * sw,
+        b.right[1] * cw + b.up[1] * sw,
+        b.right[2] * cw + b.up[2] * sw
+      ];
+      const uVec = [
+        -b.right[0] * sw + b.up[0] * cw,
+        -b.right[1] * sw + b.up[1] * cw,
+        -b.right[2] * sw + b.up[2] * cw
+      ];
+      const fVec = b.fwd;
 
-    ctx.fillStyle = rimGrad;
-    ctx.beginPath();
-    outer.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
-    ctx.closePath();
-    inner.slice().reverse().forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
-    ctx.closePath();
-    ctx.fill("evenodd");
+      const alpha = Math.min(1, rawP / 0.16);
 
-    ctx.strokeStyle = "rgba(220, 236, 240, 0.25)";
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    outer.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
-    ctx.closePath();
-    ctx.stroke();
+      UNIT_QUADS.forEach((q) => {
+        const vPts = new Array(4);
+        for (let k = 0; k < 4; k++) {
+          const lp = q.pts[k];
+          const wx = curX + rVec[0] * lp[0] + uVec[0] * lp[1] + fVec[0] * lp[2];
+          const wy = curY + rVec[1] * lp[0] + uVec[1] * lp[1] + fVec[1] * lp[2];
+          const wz = curZ + rVec[2] * lp[0] + uVec[2] * lp[1] + fVec[2] * lp[2];
+          vPts[k] = toViewSpace(wx, wy, wz);
+        }
 
-    ctx.strokeStyle = "rgba(14, 24, 32, 0.55)";
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    inner.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
-    ctx.closePath();
-    ctx.stroke();
+        // Tính pháp tuyến mặt trong view-space để loại bỏ mặt khuất (back-face culling)
+        const e1x = vPts[1][0] - vPts[0][0], e1y = vPts[1][1] - vPts[0][1], e1z = vPts[1][2] - vPts[0][2];
+        const e2x = vPts[2][0] - vPts[0][0], e2y = vPts[2][1] - vPts[0][1], e2z = vPts[2][2] - vPts[0][2];
+        const nx = e1y * e2z - e1z * e2y;
+        const ny = e1z * e2x - e1x * e2z;
+        const nz = e1x * e2y - e1y * e2x;
+
+        const cx = (vPts[0][0] + vPts[1][0] + vPts[2][0] + vPts[3][0]) * 0.25;
+        const cy = (vPts[0][1] + vPts[1][1] + vPts[2][1] + vPts[3][1]) * 0.25;
+        const cz = (vPts[0][2] + vPts[1][2] + vPts[2][2] + vPts[3][2]) * 0.25;
+
+        // Vector từ tâm mặt tới camera (0, 0, CAM_DIST)
+        const dotCam = nx * (-cx) + ny * (-cy) + nz * (CAM_DIST - cz);
+        if (dotCam <= 0) return;
+
+        const nLen = Math.hypot(nx, ny, nz) || 1;
+        const light = Math.max(0, (nx * LIGHT_DIR[0] + ny * LIGHT_DIR[1] + nz * LIGHT_DIR[2]) / nLen);
+
+        // Màu geopolymer khoáng xám có sắc thái xanh đại dương theo chiều sâu
+        let baseTone = 94 + light * 86 + b.tintOffset + depthTint;
+        if (q.role === "hole") baseTone -= 30;
+        if (q.role === "back") baseTone -= 22;
+        if (q.role === "front") baseTone += 10;
+
+        // Phía sau vòm tối nhẹ tạo chiều sâu không gian
+        const depthFade = (cz + 1.1) * 0.45; // ~0 (sau) -> ~1 (trước)
+        baseTone *= 0.72 + Math.max(0, Math.min(1, depthFade)) * 0.32;
+
+        const rCol = Math.max(14, Math.min(220, Math.round(baseTone * 0.94)));
+        const gCol = Math.max(22, Math.min(228, Math.round(baseTone * 1.00)));
+        const bCol = Math.max(28, Math.min(234, Math.round(baseTone * 1.04)));
+
+        const proj = vPts.map((vp) => projectViewPoint(vp, screenCx, screenBaseY, scalePx));
+
+        renderList.push({
+          kind: "quad",
+          z: cz,
+          proj,
+          fill: `rgba(${rCol}, ${gCol}, ${bCol}, ${alpha.toFixed(3)})`,
+          stroke: q.role === "front"
+            ? `rgba(${Math.min(240, rCol + 20)}, ${Math.min(245, gCol + 24)}, ${Math.min(250, bCol + 24)}, ${(0.35 * alpha).toFixed(3)})`
+            : `rgba(${Math.max(8, rCol - 22)}, ${Math.max(12, gCol - 22)}, ${Math.max(16, bCol - 20)}, ${(0.32 * alpha).toFixed(3)})`
+        });
+      });
+    });
+
+    // Chèn các cụm san hô vào cùng danh sách độ sâu Z để san hô ở viền sau nằm đúng phía sau mặt trước vòm
+    coralBindings.forEach((cb) => {
+      const raw = (elapsed - cb.delay) / 3.0;
+      if (raw <= 0) return;
+      const block = blocks.find((bl) => bl.tier === cb.tier && bl.col === cb.col);
+      if (!block) return;
+
+      // Neo gốc san hô chính xác ngay trên mép trên mặt ngoài của khối lục giác
+      const anchorX = block.x + block.up[0] * (BLOCK_R_OUT * 0.78) + block.fwd[0] * (BLOCK_DEPTH * 0.25);
+      const anchorY = block.y + block.up[1] * (BLOCK_R_OUT * 0.78) + block.fwd[1] * (BLOCK_DEPTH * 0.25);
+      const anchorZ = block.z + block.up[2] * (BLOCK_R_OUT * 0.78) + block.fwd[2] * (BLOCK_DEPTH * 0.25);
+
+      const vPos = toViewSpace(anchorX, anchorY, anchorZ);
+      const sPos = projectViewPoint(vPos, screenCx, screenBaseY, scalePx);
+
+      renderList.push({
+        kind: "coral",
+        z: vPos[2] + 0.06,
+        sx: sPos[0],
+        sy: sPos[1],
+        persp: sPos[3],
+        spec: cb,
+        raw
+      });
+    });
+
+    // Sắp xếp từ xa đến gần (Painter's algorithm)
+    renderList.sort((a, b) => a.z - b.z);
+
+    renderList.forEach((item) => {
+      if (item.kind === "quad") {
+        const p = item.proj;
+        ctx.fillStyle = item.fill;
+        ctx.beginPath();
+        ctx.moveTo(p[0][0], p[0][1]);
+        ctx.lineTo(p[1][0], p[1][1]);
+        ctx.lineTo(p[2][0], p[2][1]);
+        ctx.lineTo(p[3][0], p[3][1]);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = item.stroke;
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+      } else if (item.kind === "coral") {
+        drawGrowingCoralAt(item.spec, item.sx, item.sy, scalePx * item.persp, item.raw, t, coralOpacity);
+      }
+    });
   }
 
-  // Vẽ 1 khối vòm rạn lục giác hoàn chỉnh (có nắp đỉnh liên kết để san hô bám chắc)
-  function drawGeopolymerDome(cx, cy, R, tint) {
-    const clamp = (v) => Math.max(12, Math.min(235, Math.round(v)));
-
-    // Bóng đổ trên cát biển
-    ctx.fillStyle = "rgba(2, 8, 14, 0.52)";
-    ctx.beginPath();
-    ctx.ellipse(cx, cy + R * 0.86, R * 1.50, R * 0.22, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Khoang hậu tạo chiều sâu bên trong vòm
-    drawHexCell(cx, cy - R * 0.12, R * 0.46, R * 0.44, 0, 0, 0.68, tint - 44);
-
-    // Nắp đỉnh trung tâm nối giữa 2 vai trên (đúng cấu trúc vòm kín đỉnh)
-    drawHexCell(cx, cy - R * 0.68, R * 0.44, R * 0.24, 0, R * 0.08, 0.62, tint - 18);
-
-    // 2 khoang vai trên trái & phải
-    drawHexCell(cx - R * 0.66, cy - R * 0.50, R * 0.48, R * 0.42, R * 0.13, R * 0.09, 0.66, tint - 4);
-    drawHexCell(cx + R * 0.66, cy - R * 0.50, R * 0.48, R * 0.42, -R * 0.13, R * 0.09, 0.66, tint - 12);
-
-    // 2 khoang dưới trái & phải
-    drawHexCell(cx - R * 0.92, cy + R * 0.26, R * 0.50, R * 0.46, R * 0.16, -R * 0.04, 0.66, tint);
-    drawHexCell(cx + R * 0.92, cy + R * 0.26, R * 0.50, R * 0.46, -R * 0.16, -R * 0.04, 0.66, tint - 14);
-
-    // Vòm chân đế ở chính giữa đáy
-    const archGrad = ctx.createLinearGradient(cx - R * 0.6, cy + R * 0.3, cx + R * 0.6, cy + R * 0.84);
-    archGrad.addColorStop(0, `rgb(${clamp(156 + tint)}, ${clamp(162 + tint)}, ${clamp(158 + tint)})`);
-    archGrad.addColorStop(1, `rgb(${clamp(96 + tint)}, ${clamp(104 + tint)}, ${clamp(108 + tint)})`);
-    ctx.fillStyle = archGrad;
-    ctx.beginPath();
-    ctx.moveTo(cx - R * 0.62, cy + R * 0.82);
-    ctx.lineTo(cx - R * 0.34, cy + R * 0.34);
-    ctx.lineTo(cx + R * 0.34, cy + R * 0.34);
-    ctx.lineTo(cx + R * 0.62, cy + R * 0.82);
-    ctx.lineTo(cx + R * 0.36, cy + R * 0.82);
-    ctx.lineTo(cx + R * 0.19, cy + R * 0.52);
-    ctx.lineTo(cx - R * 0.19, cy + R * 0.52);
-    ctx.lineTo(cx - R * 0.36, cy + R * 0.82);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = "rgba(18, 28, 34, 0.5)";
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-
-    // Khoang lục giác mặt trước trung tâm
-    drawHexCell(cx, cy - R * 0.06, R * 0.60, R * 0.54, 0, R * 0.05, 0.67, tint + 8);
-  }
-
-  // Vẽ san hô mọc bám chắc tại (x, y) và đung đưa nhẹ khi lớn
-  function drawGrowingCoral(spec, cx, cy, R, elapsed, t, opacity) {
-    const raw = (elapsed - spec.delay) / 3.2;
-    if (raw <= 0) return;
+  // Vẽ san hô mọc bám chắc tại tọa độ 2D đã chiếu từ đúng mép khối lục giác
+  function drawGrowingCoralAt(spec, x, y, scalePx, raw, t, opacity) {
     const g = Math.min(1, 1 - Math.pow(1 - Math.min(1, raw), 3));
     const swayStrength = g > 0.5 ? (g - 0.5) / 0.5 : 0;
     const swayAngle = Math.sin(t * 2.1 + spec.delay * 3) * 0.075 * swayStrength;
-
-    const x = cx + spec.rx * R;
-    const y = cy + spec.ry * R;
-    const sc = (R / 108) * spec.sz * g;
+    const sc = (scalePx / 128) * spec.sz * g;
 
     ctx.save();
     ctx.globalAlpha = opacity;
@@ -344,24 +512,23 @@ document.addEventListener("DOMContentLoaded", () => {
     ctx.scale(sc, sc);
 
     if (spec.type === "acropora") {
-      // Đĩa chân bám chặt vào mặt geopolymer tại y = 0
       ctx.fillStyle = spec.cA;
       ctx.beginPath();
-      ctx.ellipse(0, 1, 11, 4, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 1, 10, 3.8, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      const gr = ctx.createLinearGradient(0, 0, 0, -64);
+      const gr = ctx.createLinearGradient(0, 0, 0, -60);
       gr.addColorStop(0, spec.cA);
       gr.addColorStop(0.7, spec.cB);
       gr.addColorStop(1, spec.tip);
       ctx.strokeStyle = gr;
       ctx.lineCap = "round";
       [
-        [0, 0, -13, -24, -28, -48, 6.5],
-        [-13, -24, -19, -40, -17, -58, 5.0],
-        [0, 0, -1, -34, 2, -64, 7.0],
-        [0, 0, 15, -26, 28, -50, 6.2],
-        [15, -26, 20, -42, 22, -58, 4.8]
+        [0, 0, -12, -22, -26, -46, 6.0],
+        [-12, -22, -18, -38, -16, -54, 4.6],
+        [0, 0, -1, -32, 2, -60, 6.5],
+        [0, 0, 14, -24, 26, -48, 5.8],
+        [14, -24, 19, -40, 21, -54, 4.4]
       ].forEach(([x0, y0, qx, qy, x1, y1, lw]) => {
         ctx.lineWidth = lw;
         ctx.beginPath();
@@ -370,11 +537,11 @@ document.addEventListener("DOMContentLoaded", () => {
         ctx.stroke();
       });
     } else if (spec.type === "euphyllia") {
-      const tent = [[-13, -8, -30, -44], [-6, -10, -17, -58], [0, -11, -2, -64], [7, -10, 14, -58], [14, -8, 28, -42]];
+      const tent = [[-12, -8, -28, -42], [-6, -10, -16, -54], [0, -11, -2, -60], [7, -10, 13, -54], [13, -8, 26, -40]];
       tent.forEach(([bx, by, tx, ty], idx) => {
-        const w = Math.sin(t * 2.8 + idx) * 4.5 * swayStrength;
+        const w = Math.sin(t * 2.8 + idx) * 4.2 * swayStrength;
         ctx.strokeStyle = spec.cB;
-        ctx.lineWidth = 4.0;
+        ctx.lineWidth = 3.8;
         ctx.lineCap = "round";
         ctx.beginPath();
         ctx.moveTo(bx, by);
@@ -382,63 +549,61 @@ document.addEventListener("DOMContentLoaded", () => {
         ctx.stroke();
         ctx.fillStyle = spec.tip;
         ctx.beginPath();
-        ctx.arc(tx + w, ty, 3.4, 0, Math.PI * 2);
+        ctx.arc(tx + w, ty, 3.2, 0, Math.PI * 2);
         ctx.fill();
       });
-      // Chân ống xương gắn sát mặt giá thể tại y = 0 (không còn lơ lửng)
       ctx.fillStyle = "#485c66";
       ctx.beginPath();
-      ctx.moveTo(-12, 2);
-      ctx.lineTo(-16, -11);
-      ctx.lineTo(16, -11);
-      ctx.lineTo(12, 2);
+      ctx.moveTo(-11, 2);
+      ctx.lineTo(-14, -10);
+      ctx.lineTo(14, -10);
+      ctx.lineTo(11, 2);
       ctx.closePath();
       ctx.fill();
     } else if (spec.type === "sarcophyton") {
-      const gr = ctx.createLinearGradient(0, 2, 0, -48);
+      const gr = ctx.createLinearGradient(0, 2, 0, -44);
       gr.addColorStop(0, spec.cA);
       gr.addColorStop(0.65, spec.cB);
       gr.addColorStop(1, spec.tip);
       ctx.fillStyle = gr;
       ctx.beginPath();
-      ctx.moveTo(-10, 2);
-      ctx.quadraticCurveTo(-9, -18, -17, -28);
-      ctx.bezierCurveTo(-34, -33, -32, -48, -13, -48);
-      ctx.quadraticCurveTo(0, -54, 15, -48);
-      ctx.bezierCurveTo(34, -46, 32, -31, 15, -28);
-      ctx.quadraticCurveTo(9, -18, 10, 2);
+      ctx.moveTo(-9, 2);
+      ctx.quadraticCurveTo(-8, -16, -16, -26);
+      ctx.bezierCurveTo(-32, -31, -30, -45, -12, -45);
+      ctx.quadraticCurveTo(0, -50, 14, -45);
+      ctx.bezierCurveTo(32, -43, 30, -29, 14, -26);
+      ctx.quadraticCurveTo(8, -16, 9, 2);
       ctx.closePath();
       ctx.fill();
     } else if (spec.type === "goniopora") {
-      [[-14, -10, -28, -38], [-6, -14, -13, -50], [2, -16, 3, -54], [11, -14, 19, -46], [16, -10, 30, -34]].forEach(([bx, by, tx, ty], idx) => {
-        const w = Math.sin(t * 2.5 + idx) * 3.2 * swayStrength;
+      [[-13, -9, -26, -36], [-6, -13, -12, -48], [2, -15, 3, -52], [10, -13, 18, -44], [15, -9, 28, -32]].forEach(([bx, by, tx, ty], idx) => {
+        const w = Math.sin(t * 2.5 + idx) * 3.0 * swayStrength;
         ctx.strokeStyle = spec.cA;
-        ctx.lineWidth = 3.6;
+        ctx.lineWidth = 3.4;
         ctx.beginPath();
         ctx.moveTo(bx, by);
         ctx.lineTo(tx + w, ty);
         ctx.stroke();
         ctx.fillStyle = spec.cB;
         ctx.beginPath();
-        ctx.arc(tx + w, ty, 4.8, 0, Math.PI * 2);
+        ctx.arc(tx + w, ty, 4.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = spec.tip;
         ctx.beginPath();
-        ctx.arc(tx + w, ty, 2.0, 0, Math.PI * 2);
+        ctx.arc(tx + w, ty, 1.9, 0, Math.PI * 2);
         ctx.fill();
       });
-      // Khối xương bán cầu đặt sát gờ rạn tại y = 2
       ctx.fillStyle = "#505d68";
       ctx.beginPath();
-      ctx.arc(0, 2, 20, Math.PI, Math.PI * 2);
+      ctx.arc(0, 2, 18, Math.PI, Math.PI * 2);
       ctx.closePath();
       ctx.fill();
     }
     ctx.restore();
   }
 
-  // Vẽ các sinh vật biển bơi tụ về xung quanh bãi rạn
-  function updateAndDrawVisitors(mainCx, mainCy, mainR, elapsed, t) {
+  // Vẽ các sinh vật biển bơi tụ về quanh bãi rạn
+  function updateAndDrawVisitors(mainCx, mainBaseY, mainScale, elapsed, t) {
     visitors.forEach((v) => {
       if (elapsed < v.spawnAt) return;
       const age = elapsed - v.spawnAt;
@@ -446,15 +611,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (v.kind === "turtle") {
         v.x += v.vx;
-        v.y = H * 0.21 + Math.sin(t * 0.8 + v.phase) * 16;
+        v.y = H * 0.20 + Math.sin(t * 0.8 + v.phase) * 16;
         if (v.x > W + 90) v.x = -90;
       } else if (v.kind === "crab") {
-        const targetX = mainCx - mainR * 0.65 + Math.sin(t * 0.7) * 36;
+        const targetX = mainCx - mainScale * 0.65 + Math.sin(t * 0.7) * 38;
         v.x += (targetX - v.x) * 0.025;
-        v.y = mainCy + mainR * 0.90;
+        v.y = mainBaseY + mainScale * 0.14;
       } else {
         const homeX = W * (v.homeRatio || 0.5);
-        const homeY = v.homeRatio === 0.5 ? (mainCy - mainR * 0.16) : H * 0.66;
+        const homeY = v.homeRatio === 0.5 ? (mainBaseY - mainScale * 0.75) : H * 0.68;
         const ang = t * v.orbitSpd + v.phase;
         const tx = homeX + Math.cos(ang) * v.orbitRx;
         const ty = homeY + Math.sin(ang * 1.3) * v.orbitRy;
@@ -528,7 +693,15 @@ document.addEventListener("DOMContentLoaded", () => {
   function updateStageLabel(elapsed) {
     if (!statusLabel || typeof translations === "undefined") return;
     const lang = localStorage.getItem("biopetra_lang") || "en";
-    const key = elapsed < 1.2 ? "aq_sim_stage_0" : elapsed < 4.3 ? "aq_sim_stage_1" : "aq_sim_stage_2";
+    const key =
+      elapsed < 4.35
+        ? "aq_sim_stage_drop"
+        : elapsed < 4.95
+        ? "aq_sim_stage_0"
+        : elapsed < 7.7
+        ? "aq_sim_stage_1"
+        : "aq_sim_stage_2";
+
     if (statusLabel.getAttribute("data-i18n") !== key) {
       statusLabel.setAttribute("data-i18n", key);
       if (translations[lang] && translations[lang][key]) {
@@ -540,7 +713,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (replayBtn) {
     replayBtn.addEventListener("click", () => {
       simStart = performance.now();
-      resetVisitors();
+      resetSimulationState();
     });
   }
 
@@ -566,8 +739,8 @@ document.addEventListener("DOMContentLoaded", () => {
     ctx.clearRect(0, 0, W, H);
 
     // Tia sáng dịu chiếu xuống bãi rạn
-    const ray = ctx.createRadialGradient(W * 0.5, -H * 0.1, 10, W * 0.5, H * 0.35, W * 0.6);
-    ray.addColorStop(0, "rgba(144, 224, 239, 0.20)");
+    const ray = ctx.createRadialGradient(W * 0.5, -H * 0.1, 10, W * 0.5, H * 0.35, W * 0.62);
+    ray.addColorStop(0, "rgba(144, 224, 239, 0.22)");
     ray.addColorStop(1, "rgba(0, 180, 216, 0)");
     ctx.fillStyle = ray;
     ctx.fillRect(0, 0, W, H);
@@ -587,57 +760,75 @@ document.addEventListener("DOMContentLoaded", () => {
     ctx.fill();
 
     const mainCx = W * 0.5;
-    const mainCy = H * 0.64;
-    const mainR = Math.min(W * 0.155, H * 0.255, 114);
+    const mainBaseY = H * 0.855;
+    const mainScale = Math.min(W * 0.165, H * 0.295, 134);
 
-    // 1. LỚP XA: Các cụm rạn bóng tối mờ tạo chiều sâu bãi rạn
+    // 1. LỚP XA: Các cụm rạn bóng tối mờ tạo cảm giác bãi rạn rộng
     farSilhouettes.forEach((f) => {
-      drawSilhouetteDome(W * f.xRatio, H * f.yRatio, mainR * f.rRatio, f.alpha, elapsed);
+      drawSilhouetteDome(W * f.xRatio, H * f.yRatio, mainScale * f.rRatio, f.alpha, elapsed);
     });
 
-    // Lớp sương nước biển nhẹ tách nền xa khỏi trung cảnh
+    // Lớp sương nước biển nhẹ tách hậu cảnh khỏi trung cảnh
     ctx.fillStyle = "rgba(6, 30, 48, 0.24)";
     ctx.fillRect(0, H * 0.52, W, H * 0.32);
 
-    // 2. LỚP TRUNG CẢNH: 2 cụm rạn nhỏ hơn ở hai bên trái & phải
-    const midReefs = [
-      { cx: W * 0.16, cy: H * 0.72, r: mainR * 0.52, tint: -42 },
-      { cx: W * 0.84, cy: H * 0.73, r: mainR * 0.48, tint: -46 }
-    ];
-    midReefs.forEach((mr) => {
-      drawGeopolymerDome(mr.cx, mr.cy, mr.r, mr.tint);
-      sideCoralSpecs.forEach((sp) => drawGrowingCoral(sp, mr.cx, mr.cy, mr.r, elapsed, t, 0.74));
-    });
+    // 2. LỚP TRUNG CẢNH: 2 cụm rạn nhỏ hơn ở hai bên trái & phải cũng rơi ghép thành vòm
+    drawDomeAndCorals(leftBlocks,  sideCoralBindings, W * 0.16, H * 0.81, mainScale * 0.52, elapsed, t, -34, 0.74);
+    drawDomeAndCorals(rightBlocks, sideCoralBindings, W * 0.84, H * 0.82, mainScale * 0.48, elapsed, t, -38, 0.74);
 
-    // Nền cát cận cảnh cho cụm rạn chính
+    // Nền cát cận cảnh
     const nearFloor = ctx.createLinearGradient(0, H * 0.80, 0, H);
     nearFloor.addColorStop(0, "rgba(15, 48, 68, 0.85)");
     nearFloor.addColorStop(1, "#040a10");
     ctx.fillStyle = nearFloor;
     ctx.beginPath();
     ctx.moveTo(0, H);
-    ctx.lineTo(0, H * 0.85);
-    ctx.quadraticCurveTo(W * 0.5, H * 0.79, W, H * 0.86);
+    ctx.lineTo(0, H * 0.86);
+    ctx.quadraticCurveTo(W * 0.5, H * 0.80, W, H * 0.87);
     ctx.lineTo(W, H);
     ctx.closePath();
     ctx.fill();
 
+    // Bụi cát khi khối lục giác chạm đáy
+    for (let i = sandPuffs.length - 1; i >= 0; i--) {
+      const p = sandPuffs[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.r += 0.25;
+      p.alpha -= 0.009;
+      if (p.alpha <= 0) {
+        sandPuffs.splice(i, 1);
+        continue;
+      }
+      ctx.fillStyle = `rgba(170, 210, 224, ${p.alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     // Bọt khí
-    bubbles.forEach((b) => {
+    for (let i = bubbles.length - 1; i >= 0; i--) {
+      const b = bubbles[i];
       b.y -= b.vy;
-      if (b.y < -6) { b.y = H * 0.9; b.x = Math.random() * W; }
+      if (b.y < -6) {
+        if (bubbles.length > 28) {
+          bubbles.splice(i, 1);
+          continue;
+        }
+        b.y = H * 0.90;
+        b.x = Math.random() * W;
+      }
       ctx.fillStyle = `rgba(202, 240, 248, ${b.alpha})`;
       ctx.beginPath();
       ctx.arc(b.x + Math.sin(t + b.y * 0.02) * 2, b.y, b.r, 0, Math.PI * 2);
       ctx.fill();
-    });
+    }
 
-    // 3. LỚP CẬN CẢNH: Khối rạn chính ở giữa + 9 cụm san hô bám sát viền rạn
-    drawGeopolymerDome(mainCx, mainCy, mainR, 0);
-    mainCoralSpecs.forEach((sp) => drawGrowingCoral(sp, mainCx, mainCy, mainR, elapsed, t, 1));
+    // 3. LỚP CẬN CẢNH: Khối rạn chính ở giữa (rơi ghép 32 khối -> mọc san hô)
+    drawDomeAndCorals(mainBlocks, mainCoralBindings, mainCx, mainBaseY, mainScale, elapsed, t, 0, 1);
 
-    // 4. Cá, rùa và sinh vật biển bơi tụ về khắp bãi rạn
-    updateAndDrawVisitors(mainCx, mainCy, mainR, elapsed, t);
+    // 4. Cá, rùa và cua bơi tụ về quanh rạn sau khi san hô đã mọc
+    updateAndDrawVisitors(mainCx, mainBaseY, mainScale, elapsed, t);
 
     updateStageLabel(elapsed);
   }
