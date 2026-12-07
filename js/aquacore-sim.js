@@ -43,10 +43,10 @@ document.addEventListener("DOMContentLoaded", () => {
   let simActive = false;
 
   // Thông số hình học tính khớp khít cho 16 cột × 4 tầng so le (32 khối, không hở khe)
-  const BLOCK_R_OUT = 0.258;
-  const BLOCK_R_IN = 0.194;
-  const BLOCK_R_HOLE = 0.124;
-  const BLOCK_DEPTH = 0.25;
+  const BLOCK_R_OUT = 0.232;
+  const BLOCK_R_IN = 0.166;
+  const BLOCK_R_HOLE = 0.116;
+  const BLOCK_DEPTH = 0.22;
 
   function createUnitBlockMesh() {
     const outerF = [], holeF = [], outerB = [], holeB = [];
@@ -75,10 +75,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Bố cục 32 khối neo theo đúng mặt ngoài từng tầng để cạnh lục giác chạm khít nhau
   function createDomeBlocks(timeOffset, dropSpeedScale) {
     const tiers = [
-      { parity: 0, rOut: 0.980, yOut: 0.222, phi: 4  * Math.PI / 180, baseDelay: 0.15 },
-      { parity: 1, rOut: 0.952, yOut: 0.434, phi: 11 * Math.PI / 180, baseDelay: 1.05 },
-      { parity: 0, rOut: 0.897, yOut: 0.641, phi: 19 * Math.PI / 180, baseDelay: 1.90 },
-      { parity: 1, rOut: 0.811, yOut: 0.837, phi: 28 * Math.PI / 180, baseDelay: 2.75 }
+      { parity: 0, rOut: 1.075, yOut: 0.208, phi: 4  * Math.PI / 180, baseDelay: 0.15 },
+      { parity: 1, rOut: 1.060, yOut: 0.365, phi: 9  * Math.PI / 180, baseDelay: 1.05 },
+      { parity: 0, rOut: 0.996, yOut: 0.604, phi: 18 * Math.PI / 180, baseDelay: 1.90 },
+      { parity: 1, rOut: 0.946, yOut: 0.752, phi: 24 * Math.PI / 180, baseDelay: 2.75 }
     ];
     const blocks = [];
     const cols = 16;
@@ -766,7 +766,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const mainCx = W * 0.5;
     const mainBaseY = H * 0.855;
-    const mainScale = Math.min(W * 0.16, H * 0.285, 130);
+    const mainScale = Math.min(W * 0.148, H * 0.265, 122);
 
     // 1. LỚP XA: Các cụm rạn bóng xanh trầm tạo cảm giác bãi rạn rộng
     farSilhouettes.forEach((f) => {

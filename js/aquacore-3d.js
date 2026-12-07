@@ -46,10 +46,10 @@ document.addEventListener("DOMContentLoaded", () => {
   scene.add(bottomFill);
 
   // Hình học 1 khối chóp cụt lục giác rỗng (kích thước khớp khít toàn bộ vòm bán cầu)
-  const BLOCK_R_OUT = 0.258;
-  const BLOCK_R_IN = 0.194;
-  const BLOCK_R_HOLE = 0.124;
-  const BLOCK_DEPTH = 0.25;
+  const BLOCK_R_OUT = 0.232;
+  const BLOCK_R_IN = 0.166;
+  const BLOCK_R_HOLE = 0.116;
+  const BLOCK_DEPTH = 0.22;
 
   function createHollowHexFrustumGeometry(rOut, rIn, rHole, depth) {
     const hz = depth * 0.5;
@@ -113,16 +113,16 @@ document.addEventListener("DOMContentLoaded", () => {
   const domeBlockRecords = [];
 
   const tiers = [
-    { parity: 0, rOut: 0.980, yOut: 0.222, phi: 4  * Math.PI / 180 },
-    { parity: 1, rOut: 0.952, yOut: 0.434, phi: 11 * Math.PI / 180 },
-    { parity: 0, rOut: 0.897, yOut: 0.641, phi: 19 * Math.PI / 180 },
-    { parity: 1, rOut: 0.811, yOut: 0.837, phi: 28 * Math.PI / 180 }
+    { parity: 0, rOut: 1.075, yOut: 0.208, phi: 4  * Math.PI / 180 },
+    { parity: 1, rOut: 1.060, yOut: 0.365, phi: 9  * Math.PI / 180 },
+    { parity: 0, rOut: 0.996, yOut: 0.604, phi: 18 * Math.PI / 180 },
+    { parity: 1, rOut: 0.946, yOut: 0.752, phi: 24 * Math.PI / 180 }
   ];
 
   const cols = 16;
   const colStep = (Math.PI * 2) / cols;
   const worldUp = new THREE.Vector3(0, 1, 0);
-  const Y_CENTER_OFFSET = 0.50;
+  const Y_CENTER_OFFSET = 0.48;
 
   tiers.forEach((tier, tIdx) => {
     for (let c = 0; c < cols; c++) {
@@ -168,7 +168,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Đế vòng mờ định hướng mặt đáy
-  const baseRingGeom = new THREE.RingGeometry(0.72, 1.04, 48);
+  const baseRingGeom = new THREE.RingGeometry(0.80, 1.14, 48);
   const baseRingMat = new THREE.MeshBasicMaterial({
     color: 0x00b4d8,
     transparent: true,
@@ -200,7 +200,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let yaw = 0.45, targetYaw = 0.45;
   let pitch = 0.34, targetPitch = 0.34;
-  let dist = 3.55, targetDist = 3.55;
+  let dist = 3.85, targetDist = 3.85;
 
   const MIN_DIST = 1.65;
   const MAX_DIST = 6.0;
@@ -214,7 +214,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       targetYaw = 0.45;
       targetPitch = 0.34;
-      targetDist = 3.55;
+      targetDist = 3.85;
     }
   }
 
